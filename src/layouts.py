@@ -1,0 +1,12 @@
+"""Named layouts for build.py. Trees use layout.py's cols / rows / grid / REST."""
+from layout import cols, rows, grid, REST
+
+LAYOUTS = {
+    "empty": REST,                       # one pocket, no dividers, no grooves (D2 flex-test print)
+    "thirds": cols(REST, REST, REST),   # 3 equal pockets, dividers run hinge -> latch (user 2026-12-01)
+    "long_items": rows(REST, REST, REST),   # 3 full-length slots, dividers parallel to the hinge: bits, wires, headers
+    "hardware": grid(2, 4),                 # 8 pockets 46.0 x 48.1: screws, nuts, standoffs, fuses
+    "big_plus_three": cols(120, (REST, rows(REST, REST, REST))),   # 120 x 97.5 pocket + 3 x (66.4 x 31.7)
+    "grid_2x3": grid(2, 3),
+    "mixed_demo": cols((42, rows(89, REST)), (REST, rows((13, cols(77, REST)), REST))),
+}
