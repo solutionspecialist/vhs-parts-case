@@ -10,7 +10,7 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 2. **Configurable cabinet dimensions.** The slot size and floor bumps are measured on one cabinet and hard-coded in
    `src/params.py`. Move them to a config file or command-line flags, and write a short "how to measure your slot"
    guide, so the case can be fitted to other cabinets.
-3. **Print the untried layouts** (`hardware`, `long_items`, `big_plus_three`) and report what needs changing.
+3. **Print the untried layouts** (`hardware`, `long_items`) and report what needs changing.
    `long_items` comes first because it is the only one built entirely from hinge-parallel dividers.
 4. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
    are guesses so readers know what to trust.

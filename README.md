@@ -87,7 +87,7 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 ## Status
 
 Printed and tested: the empty case (fits every slot of the cabinet it was designed for, the latch force was raised
-by 0.1 mm of bump height and is firm), `thirds` and `custom_dupont` (an example of a custom layout for a specific kit). `hardware`, `long_items` and `big_plus_three` are built and pass
+by 0.1 mm of bump height and is firm), `thirds`, `big_plus_three` and `custom_dupont` (an example of a custom layout for a specific kit). `hardware` and `long_items` are built and pass
 every check in CAD but are not printed yet. Only PETG has been tried.
 
 ## Repository layout
