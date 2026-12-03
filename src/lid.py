@@ -34,7 +34,7 @@ Scaffold
             (rim is only rim_h = 2.0 tall: a fillet of 1-1.25 x wall would swallow most of it, and
             the groove floor is this plate underside).
 """
-from build123d import BuildPart, BuildSketch, Plane, Polygon, Pos, chamfer, extrude
+from build123d import BuildPart, BuildSketch, Mode, Plane, Polygon, Pos, chamfer, extrude
 from shapely.geometry import box as sbox
 from shapely.ops import unary_union
 
@@ -104,6 +104,8 @@ def _groove_ribs(P, layout, grooves, fillets):
         with BuildPart() as bp:
             with BuildSketch(Plane.XY):
                 Polygon(*list(poly.exterior.coords)[:-1], align=None)
+                for hole in poly.interiors:   # ribs that fully enclose a pocket leave a hole; without this it fills solid
+                    Polygon(*list(hole.coords)[:-1], align=None, mode=Mode.SUBTRACT)
             extrude(amount=h)
         solid = bp.part
         if fillets:   # lead-in on the bottom edges that face a groove
