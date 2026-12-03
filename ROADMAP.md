@@ -10,11 +10,9 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 2. **Configurable cabinet dimensions.** The slot size and floor bumps are measured on one cabinet and hard-coded in
    `src/params.py`. Move them to a config file or command-line flags, and write a short "how to measure your slot"
    guide, so the case can be fitted to other cabinets.
-3. **Print the three untried layouts** (`hardware`, `long_items`, `big_plus_three`) and report what needs changing.
+3. **Print the untried layouts** (`hardware`, `long_items`, `big_plus_three`) and report what needs changing.
    `long_items` comes first because it is the only one built entirely from hinge-parallel dividers.
-4. **Continuous integration.** Run `src/test_layout.py` on every push. Run the full builds of every named layout on
-   releases and on pull requests that touch geometry (a build takes minutes, so not on every push).
-5. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
+4. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
    are guesses so readers know what to trust.
 
 ## Maybe
@@ -25,8 +23,6 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 - An issue template for "doesn't fit my cabinet" that asks for the slot measurements.
 - A sealed-pocket variant, if anyone needs it: the latch rule currently leaves 1 mm gaps at the front of some dividers.
 - An Orca Slicer project and print profile per named layout, and a photo gallery.
-- Confirm and credit the author of the GPL-2.0 Printables box that informed the hinge approach (three candidate
-  models are listed in `docs/dev-notes/TASKS.md`).
 
 ## Known limitations
 
