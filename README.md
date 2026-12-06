@@ -7,7 +7,7 @@ into the slots of a thrift-store VHS cabinet. Plastic clamshell boxes are larger
 storage sized for those the case fits loosely. Each case has a printed hinge, a snap latch built into its lid, and
 dividers you describe in one line of text. Ask for a layout, get a base and a lid as STL files, already checked.
 
-![thirds](images/case_thirds.png)
+![Four labelled cases standing in a VHS cabinet drawer](images/photos/00_cover_cases_in_drawer.jpg)
 
 ## What you get
 
@@ -20,11 +20,32 @@ dividers you describe in one line of text. Ask for a layout, get a base and a li
 - **Checked builds:** every build compares predicted against measured volumes, checks clearances and the latch, and
   sweeps the lid through its full swing. It refuses to export if anything fails.
 
+## Photos
+
+All printed in black PETG.
+
+| | |
+|---|---|
+| ![Three closed cases stacked, with labels on the front faces](images/photos/01_stack_labelled.jpg) | ![custom_dupont case closed, with a VHS-style label on the lid](images/photos/02_custom_dupont_lid_label.jpg) |
+| Labels go on the front face, which faces up in the cabinet. | `custom_dupont` closed, with a printed lid label. |
+| ![custom_dupont case open, filled with Dupont connectors and crimp strips](images/photos/03_custom_dupont_open.jpg) | ![big_plus_three case open, holding screws and washers](images/photos/04_big_plus_three_open.jpg) |
+| `custom_dupont`: a crimp-kit layout. Lid grooves mirror the dividers. | `big_plus_three`: one large pocket and three small ones. |
+| ![thirds case open, holding three dev boards in anti-static bags](images/photos/06_thirds_open.jpg) | ![empty case open, no dividers](images/photos/07_empty_open.jpg) |
+| `thirds`: three equal pockets. | `empty`: no dividers. |
+| ![Case with the lid opened flat, showing both hinge zones](images/photos/05_big_plus_three_lid_flat_hinge.jpg) | ![Closed case next to a 30 cm ruler](images/photos/10_scale_ruler.jpg) |
+| The lid opens to about 190° on two hinge zones with steel pins. | Scale: 192.4 mm long. |
+| ![Front edge of a closed case, showing a snap bump seated in its lid window](images/photos/08_latch_closed.jpg) | ![Base front edge with the lid lifted, showing the slit under the spring beam](images/photos/09_latch_slit_under_beam.jpg) |
+| Latch closed: the snap bump sits in a window in the lid's lip. | A 0.4 mm slit under each 28 mm beam lets the bump flex. |
+
 ## Fit
 
 The case is sized to one cabinet: slots 193 × 110 × 28.5 mm with a 15 mm long, 6 mm tall bump at each end of the
 floor. The case stands spine-down on the two bumps, and the hinge sits in the gap between them. The outer size is
 192.4 × 103.7 × 27.9 mm.
+
+![The two-drawer VHS cabinet the case was sized for, with an Add'n Stac logo](images/photos/11_cabinet_add_n_stac.jpg)
+
+The cabinet it was sized for: a two-drawer Add'n Stac VHS cabinet.
 
 **Your cabinet will differ.** Measure your slot and edit `slot_w`, `slot_h`, `slot_t`, `bump_l` and `bump_h` at the top
 of `src/params.py`, then rebuild and read the check output. I have not tried other slot sizes, so treat that as
@@ -96,7 +117,8 @@ every check in CAD but are not printed yet. Only PETG has been tried.
 
 - `src/`: the generator. `build_case.py` is the command-line entry point, `params.py` holds every dimension and tags
   each as measured, decided, assumed or derived. `tooling/` holds the shared check code.
-- `stl/`, `images/`: prebuilt files for the named layouts above.
+- `stl/`, `images/`: prebuilt files and CAD previews for the named layouts above.
+- `images/photos/`: photos of printed cases.
 - `docs/DESIGN.md`: why it is built this way, including what was tried and rejected.
 - `ROADMAP.md`: what is planned.
 
