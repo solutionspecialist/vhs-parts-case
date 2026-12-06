@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "src/**"
+      - "requirements.txt"
+  workflow_dispatch:
+
+jobs:
+  layout-tests:
+    # Pure Python, instant. Runs on every push.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python src/test_layout.py
+
+  full-builds:
+    # Minutes per layout, so not on every push: only on pull requests that touch the code, on release tags (v*),
+    # and on demand. Pull requests build two layouts that exercise both divider directions; tags and manual runs build all five.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python src/test_hinge.py
+      - run: python src/check_case.py
+      - name: Build the named layouts (each build runs its own checks and exits 1 on a failure)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then layouts="thirds long_items"; else layouts="empty thirds hardware long_items big_plus_three"; fi
+          for name in $layouts; do
+            python src/build_case.py "$name"
+          done

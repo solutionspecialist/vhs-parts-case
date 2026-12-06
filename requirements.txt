@@ -1,0 +1,10 @@
+# Tested together 2026-11-14 (Python 3.13); networkx added 2026-12-02 after a clean-install CI failure. Pinned because build123d/OCP/manifold3d change APIs.
+build123d==0.13.0
+cadquery-ocp-novtk==8.0.1.1.0
+trimesh==5.2.1
+manifold3d==3.5.5
+rtree==1.4.1
+networkx==3.7       # trimesh needs it to close the slice outlines (not pulled in by trimesh or build123d)
+shapely==2.2.0        # bridges.py cantilever check
+numpy==2.5.3
+matplotlib==3.11.2
