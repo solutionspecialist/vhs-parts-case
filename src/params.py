@@ -93,6 +93,19 @@ P = {
     "tab_label_size": 4.0, # ASSUMED (agent, H0) engraved label font size (on the top face over each hole)
     "engrave": 0.4,        # ASSUMED  engraving depth, 2 layers (design-rules: 0.4-0.6)
 
+    # --- filament-pin test block (build_pin_coupon.py, roadmap item 1). Decided with the user 2026-12-06: PLA pin,
+    #     countersunk melted head at both ends, test block first, hinge coupon after. ---
+    "fp_filament": (1.60, 1.70),  # MEASURED (user, calipers 2026-12-06) PLA pin filament, min/max along the strand
+    "fp_holes": (1.65, 1.70, 1.75, 1.80, 1.85, 1.90, 1.95, 2.00, 2.05),  # USER 2026-12-06 (agent shifted the roadmap's
+                           #          1.60-1.95 up 0.05 for the measured filament): snug-slide and free-turn sizes to pick
+    "fp_pitch": 6.0,       # ASSUMED (agent) hole pitch in y: 6.0 - csk 3.6 leaves 2.4 between countersinks at the faces
+    "fp_margin": 4.0,      # ASSUMED (agent) block margin beside the outer holes in y (width = 8 pitch + 2 margin = 56)
+    "fp_h": 8.0,           # ASSUMED (agent) block height = knuckle diameter (2 x knuckle_r); hole axes at h/2
+    "fp_csk_d": 3.6,       # ASSUMED (agent) countersink diameter at the face; leaves 2.2 radial wall in an r4 knuckle
+                           #          and 1.85 to the knuckle flat at lid_h 3.65
+    "fp_csk_angle": 90.0,  # ASSUMED (agent) included angle: 45 deg walls print without support
+    "fp_label_size": 3.0,  # ASSUMED (agent) engraved label font size; text runs along x over each hole
+
     # --- rabbet lip (D6) + latch (N), decided with the user 2026-11-30 (mentor's concept: lip + bumps, wall as spring;
     #     changed to slit spring beams after the stiffness estimate: TASKS.md N). Front + both ends; none on the spine. ---
     "lip_h": 3.0,          # USER 2026-11-30 (proposed by agent): lid lip hangs this far below the parting plane
@@ -129,6 +142,10 @@ assert abs(P["T"] - (P["slot_t"] - 2 * P["slot_fit"])) < 1e-9
 P["grip_x"] = P["L"] / 2   # ASSUMED (reviewer, S6a) recess centre along x
 assert abs(P["groove_depth"] - P["engaged"] - P["groove_gap"]) < 1e-9, "groove_depth - engaged must equal groove_gap"
 assert abs(P["rim_h"] - P["groove_depth"]) < 1e-9, "groove floor is the plate underside: rim_h == groove_depth"
+
+# filament-pin block
+assert abs(P["fp_csk_angle"] - 90.0) < 1e-9, "build_pin_coupon.py builds the countersink as a 45 deg cone"
+assert P["fp_pitch"] - P["fp_csk_d"] >= 2 * 0.8, "countersinks leave < 2 perimeters between them"
 
 # hinge relations (H)
 assert abs(P["kn_head"] + 2 * P["kn_gap"] + P["kn_lid"] + P["kn_press"] - P["pin_len"]) < 1e-9, \
