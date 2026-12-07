@@ -4,9 +4,16 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 
 ## Next
 
-1. **Filament hinge pin.** A pin profile for 1.75 mm filament so the whole case is printable. Needs a coupon with
-   holes around 1.6 to 1.95 mm, a retention method (melted head, glue or a countersink so a melted head sits flush),
-   and a cycle test of several hundred open-and-close cycles. Steel stays the default until the filament pin passes.
+1. **Filament hinge pin.** A pin cut from 1.75 mm PLA filament, so the whole case is printable. Tested on this branch
+   (`wip/filament-pin`) with filament that measured 1.60 to 1.70 mm:
+   - Test block (`src/build_pin_coupon.py`): 1.85 mm is the first hole the pin goes all the way into (turns with drag);
+     1.95 mm spins freely.
+   - Hinge coupon (`src/build_pin_hinge_coupon.py`): 1.85 mm through both base knuckles, 1.95 mm in the lid knuckle,
+     3.6 mm countersinks at both outer faces. A flush-cut pin holds by friction alone; about 100 open-and-close cycles
+     with no pin movement. Melted heads in the countersinks are an optional fallback, so the countersinks stay.
+   - Not tested: a pin cut from a 1.60 mm thin spot, long-term creep, heat.
+   - Remaining: make the pin type a setting (filament default, steel as an alternative), rebuild every layout, and
+     print one full case.
 2. **Configurable cabinet dimensions.** The slot size and floor bumps are measured on one cabinet and hard-coded in
    `src/params.py`. Move them to a config file or command-line flags, and write a short "how to measure your slot"
    guide, so the case can be fitted to other cabinets. Include a clamshell-size preset (about 200 × 119 × 29 mm
