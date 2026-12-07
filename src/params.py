@@ -112,6 +112,12 @@ P = {
                            #          uncounted, no movement seen; user calls it confirmed. Heads are an optional fallback, so
                            #          the countersinks stay (USER). Not tested: a 1.60 thin-spot pin, long-term creep / heat.
 
+    # --- hinge pin type (roadmap item 1). Selects the hole set in base() / lid(); everything else is identical. ---
+    "pin": "filament",     # USER 2026-12-06: "filament" (default: PLA filament pin, fp_base_hole through both base knuckles
+                           #          + countersinks, fp_lid_hole in the lid) or "steel" (2 x 30 dowel: pin_press, blind far
+                           #          knuckle, pin_clear in the lid). The two hole sets are NOT interchangeable: a 2.0 dowel
+                           #          does not fit 1.85 / 1.95. Becomes a cabinet config-file field in Track B (user).
+
     # --- rabbet lip (D6) + latch (N), decided with the user 2026-11-30 (mentor's concept: lip + bumps, wall as spring;
     #     changed to slit spring beams after the stiffness estimate: TASKS.md N). Front + both ends; none on the spine. ---
     "lip_h": 3.0,          # USER 2026-11-30 (proposed by agent): lid lip hangs this far below the parting plane
@@ -148,6 +154,8 @@ assert abs(P["T"] - (P["slot_t"] - 2 * P["slot_fit"])) < 1e-9
 P["grip_x"] = P["L"] / 2   # ASSUMED (reviewer, S6a) recess centre along x
 assert abs(P["groove_depth"] - P["engaged"] - P["groove_gap"]) < 1e-9, "groove_depth - engaged must equal groove_gap"
 assert abs(P["rim_h"] - P["groove_depth"]) < 1e-9, "groove floor is the plate underside: rim_h == groove_depth"
+
+assert P["pin"] in ("filament", "steel"), "pin must be 'filament' or 'steel'"
 
 # filament-pin block
 assert abs(P["fp_csk_angle"] - 90.0) < 1e-9, "build_pin_coupon.py builds the countersink as a 45 deg cone"

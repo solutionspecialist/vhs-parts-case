@@ -12,8 +12,11 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
      3.6 mm countersinks at both outer faces. A flush-cut pin holds by friction alone; about 100 open-and-close cycles
      with no pin movement. Melted heads in the countersinks are an optional fallback, so the countersinks stay.
    - Not tested: a pin cut from a 1.60 mm thin spot, long-term creep, heat.
-   - Remaining: make the pin type a setting (filament default, steel as an alternative), rebuild every layout, and
-     print one full case.
+   - Done: the pin type is a setting, `P["pin"]` in `src/params.py` (`"filament"` default, `"steel"` for the
+     2 x 30 dowel; the hole sets are not interchangeable). Every layout in `stl/` is rebuilt with filament holes;
+     `src/check_case.py` checks the pin path. Cut the pin 31.6 mm (face to face) before melting the heads.
+   - Remaining: print one full case with filament pins (closes, latches, fits the slot), then update the README and
+     `docs/DESIGN.md`.
 2. **Configurable cabinet dimensions.** The slot size and floor bumps are measured on one cabinet and hard-coded in
    `src/params.py`. Move them to a config file or command-line flags, and write a short "how to measure your slot"
    guide, so the case can be fitted to other cabinets. Include a clamshell-size preset (about 200 × 119 × 29 mm

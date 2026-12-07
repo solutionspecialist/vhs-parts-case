@@ -18,7 +18,8 @@ Scaffold
             corner_r - spine_wall would be negative), outer r 3 unchanged.
   Grip      (S6a) _grip_recess(P, fillets): pocket grip_w x grip_d x grip_h in the front face below z = 0;
             lid rim overhangs it so a fingernail gets under the lid. base(..., grip=False) omits it.
-  Hinge     (H1b) hinge=True: + hinge.base_knuckles + base_gussets, - base_pockets - pin_holes_base (all zones).
+  Hinge     (H1b) hinge=True: + hinge.base_knuckles + base_gussets, - base_pockets - the base pin holes for P["pin"]
+            (hinge.pin_cutters: filament = through holes + countersinks, steel = press + blind), all zones.
   Rabbet    (D6, lip=True) the outer band (lip_t + c = 1.4) of the front and both end walls is cut down to
             step_z = -(lip_h + c) = -3.2, leaving the inner 1.0 tongue up to z = 0 (the lid seats on its top: datum).
             End walls from y = lip_y0 - c (2.8) to the front; the spine wall is untouched (the hinge locates that side).
@@ -225,5 +226,5 @@ def base(P, layout=None, fillets=True, grip=True, hinge=False, lip=False):
     if hinge:
         import hinge as H
         part = part + H.base_knuckles(P, fillets=fillets) + H.base_gussets(P, fillets=fillets)
-        part = part - H.base_pockets(P) - H.pin_holes_base(P)
+        part = part - H.base_pockets(P) - H.pin_cutters(P)[0]
     return part

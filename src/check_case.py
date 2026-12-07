@@ -17,6 +17,8 @@ Expected values, derived by hand BEFORE running (P 2026-11-30; latch() gives the
   envelope    closed pair: x [0, 192.4], z [-24.25, 3.65], y max 103.7; below y = 0 only the hinge: x [27.144, 165.256]
               (zones at 0.2232 L +- 15.8) inside [15.3, 177.1]; y min -5.5 (budget 5.5)
   grip        base front face at the grip, z -4: y max = D - grip_d = 102.9 (0.8 under the lip's 1.2 bottom face)
+  pin path    (pin = "filament") per zone: face-to-face 31.6; a 1.70 rod clears base and lid; a 2.0 control rod hits both;
+              countersinks present at both outer faces. Values in the section's comment.
 Latch force numbers are ESTIMATES (E, mu not measured) and are printed, not checked.
 """
 import math
@@ -113,6 +115,49 @@ for a10 in range(1800, 2000):
         desk = a10 / 10
         break
 row("lid face edge reaches the desk (deg, analytic)", 191.0, desk, 1.5)
+
+print("--- hinge pin path (closed pose) ---")
+# The filament and steel hole sets differ by only ~6.6 mm3 of base volume (0.009 %, under the 0.5 % strict check), so
+# the volume check cannot tell them apart: these rows are what prove the filament holes are in the case.
+# Expected, per zone (pin = "filament"): a 1.70 rod (thickest measured filament) from the head face to the far face
+# overlaps nothing (base 1.85 and lid 1.95 holes clear it); a 2.0 control rod overlaps the base by
+# (A(r1.0 disc) - A_td(1.85)) x (kn_head + kn_blind - 2 (fp_csk_d / 2 - 1.0)) (the countersinks clear its first 0.8 at
+# each end), and the lid by (A(r1.0 disc) - A_td(1.95, tip -z)) x kn_lid (hole r 0.975 < 1.0);
+# a 0.1 disc r 1.6 at each outer face, on the axis, holds only the 0.0075 sliver of spine wall past the countersink clip.
+import hinge as H
+from build123d import Cylinder
+if P["pin"] == "filament":
+    from shapely.geometry import Point
+    from predict_hinge import QS, _teardrop_poly
+    hy, hz = P["hinge_y"], P["hinge_z"]
+    R = P["fp_csk_d"] / 2
+    disc = lambda r: Point(hy, hz).buffer(r, quad_segs=QS)
+    ring_b = disc(1.0).difference(_teardrop_poly(hy, hz, P["fp_base_hole"] / 2)).area
+    from shapely import affinity
+    td_lid = affinity.scale(_teardrop_poly(hy, hz, P["fp_lid_hole"] / 2), xfact=1, yfact=-1, origin=(hy, hz))  # tip -z
+    ring_l = disc(1.0).difference(td_lid).area
+    kb = P["kn_press"] + P["kn_end"]
+    # the countersink is clipped at the spine face y = 0 (hinge._csk_cutter); the r1.6 disc on the axis (y = -1.5) reaches
+    # 0.1 past it into the solid spine wall: circular segment x 0.1 (first prediction said 0: it forgot the clip, 2026-12-06)
+    _th = 2 * math.acos(-hy / 1.6)
+    seg_spine = 0.1 * 1.6 ** 2 / 2 * (_th - math.sin(_th))     # 0.0075 mm3; without a countersink it would be ~0.52
+    rod = lambda r, x0, x1: Pos((x0 + x1) / 2, hy, hz) * (Rot(Y=90) * Cylinder(r, x1 - x0))
+    bs, ls = parts(False)   # sharp parts: the stage-1 geometry the predictions describe
+    for i, z in enumerate(__import__("params").hinge(P)["zones"]):
+        sg = H.segments(P, z)
+        x0, x1 = sorted((z["head_x"], sg["outer_blind"]))
+        row(f"zone {i}: face-to-face pin length (cut length before melting)", 31.6, x1 - x0)
+        row(f"zone {i}: 1.70 pin overlapping the base (mm3)", 0.0, vol(bs & rod(0.85, x0, x1)), 1e-3)
+        row(f"zone {i}: 1.70 pin overlapping the lid (mm3)", 0.0, vol(ls & rod(0.85, x0, x1)), 1e-3)
+        exp_b = ring_b * (P["kn_head"] + kb - 2 * (R - 1.0))
+        row(f"zone {i}: control 2.0 rod overlapping the base (mm3)", exp_b, vol(bs & rod(1.0, x0, x1)), 0.02 * exp_b)
+        exp_l = ring_l * P["kn_lid"]
+        row(f"zone {i}: control 2.0 rod overlapping the lid (mm3)", exp_l, vol(ls & rod(1.0, x0, x1)), 0.02 * exp_l)
+        for nm, xf, d in (("head", z["head_x"], sg["dir"]), ("far", sg["outer_blind"], -sg["dir"])):
+            xa, xb = sorted((xf, xf + d * 0.1))
+            row(f"zone {i}: base in r1.6 disc at the {nm} face (countersink)", seg_spine, vol(bs & rod(1.6, xa, xb)), 1e-3)
+else:
+    print("  pin = steel: press / blind holes; covered by test_hinge.py (H0 coupon), no filament checks")
 
 print("--- envelope / slot ---")
 pair = (b + l).bounding_box()

@@ -267,3 +267,13 @@ def pin_holes_lid(P=_P, zones=None):
         c = teardrop_hole("X", P["hinge_y"], P["hinge_z"], P["pin_clear"], x0 - HOLE_OVERCUT, x1 + HOLE_OVERCUT)
         out.append(mirror(c, about=Plane.XY.offset(P["hinge_z"])))
     return _fuse(out)
+
+
+def pin_cutters(P=_P, zones=None):
+    """(base cutter, lid cutter) for the pin type P["pin"]: "filament" -> pin_holes_base_fp / pin_holes_lid_fp,
+    "steel" -> pin_holes_base / pin_holes_lid. ValueError on anything else."""
+    if P["pin"] == "filament":
+        return pin_holes_base_fp(P, zones), pin_holes_lid_fp(P, zones)
+    if P["pin"] == "steel":
+        return pin_holes_base(P, zones), pin_holes_lid(P, zones)
+    raise ValueError(f"unknown pin type {P['pin']!r}: use 'filament' or 'steel'")
