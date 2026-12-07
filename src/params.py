@@ -108,7 +108,9 @@ P = {
     "fp_base_hole": 1.85,  # MEASURED (user, pin block 2026-12-06): first size the 1.60-1.70 PLA goes all the way into;
                            #          turns with drag. Base knuckles (head + far end): the pin threads, no rattle
     "fp_lid_hole": 1.95,   # MEASURED (user, pin block 2026-12-06): spins pretty freely. Lid knuckle (the bearing)
-                           # Heading (melt fill, retention, pin still turning after) NOT yet tested: fp_csk_d stays ASSUMED.
+                           # USER 2026-12-06 (hinge coupon): a flush-cut, UNHEADED pin holds by friction in 1.85; ~100+ cycles
+                           #          uncounted, no movement seen; user calls it confirmed. Heads are an optional fallback, so
+                           #          the countersinks stay (USER). Not tested: a 1.60 thin-spot pin, long-term creep / heat.
 
     # --- rabbet lip (D6) + latch (N), decided with the user 2026-11-30 (mentor's concept: lip + bumps, wall as spring;
     #     changed to slit spring beams after the stiffness estimate: TASKS.md N). Front + both ends; none on the spine. ---
