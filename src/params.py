@@ -105,6 +105,10 @@ P = {
                            #          and 1.85 to the knuckle flat at lid_h 3.65
     "fp_csk_angle": 90.0,  # ASSUMED (agent) included angle: 45 deg walls print without support
     "fp_label_size": 3.0,  # ASSUMED (agent) engraved label font size; text runs along x over each hole
+    "fp_base_hole": 1.85,  # MEASURED (user, pin block 2026-12-06): first size the 1.60-1.70 PLA goes all the way into;
+                           #          turns with drag. Base knuckles (head + far end): the pin threads, no rattle
+    "fp_lid_hole": 1.95,   # MEASURED (user, pin block 2026-12-06): spins pretty freely. Lid knuckle (the bearing)
+                           # Heading (melt fill, retention, pin still turning after) NOT yet tested: fp_csk_d stays ASSUMED.
 
     # --- rabbet lip (D6) + latch (N), decided with the user 2026-11-30 (mentor's concept: lip + bumps, wall as spring;
     #     changed to slit spring beams after the stiffness estimate: TASKS.md N). Front + both ends; none on the spine. ---
