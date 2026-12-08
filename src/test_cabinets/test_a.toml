@@ -1,0 +1,3 @@
+# CI / test_cabinet.py fixture: a made-up space, listed out of order on purpose to check the sorting.
+name = "test_a"
+size = [30, 200, 115]

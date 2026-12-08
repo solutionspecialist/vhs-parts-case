@@ -3,26 +3,26 @@
 Every value is tagged MEASURED, ESTIMATED (from ...), DERIVED (from ...) or ASSUMED. All mm.
 Slicer settings that go with these values (not dimensions): print solid, top shells 5.
 
-Cabinet slot (user, 2026-11-25, one slot): 193 wide x 110 tall x 28.5 thick. The case stands in it on
-its spine or front face (a L x T face down). Each slot has a bump at both ends of its floor, 15 long
-(in from the end) x 6 tall, running the full 28.5. Option A (user, 2026-11-25): the case stands ON the
-bumps, like a VHS tape (103 tall): no notches, the outline stays a plain rectangle.
+Size: the case, hinge included, fits a box-shaped space slot_w x slot_h x slot_t (cabinet.py loads other sizes from a
+TOML file; see README "Fit"). The hinge sticks out past the spine, so it takes hinge_allow out of slot_h.
+Default space (user, 2026-11-25, one slot of the Add'n Stac cabinet): 193 x 110 x 28.5. That slot has a 6 mm bump at
+each end of its floor; the case stands spine-down on the bump tops and the hinge sits in the gap between them, so the
+110 is measured to the slot floor (the bottom of the gap the hinge goes into).
 """
 
 P = {
-    # --- cabinet slot ---
-    "slot_w": 193.0,       # MEASURED  slot width  -> L
-    "slot_h": 110.0,       # MEASURED  slot height, slot floor to top -> D (case stands on spine or front)
-    "slot_t": 28.5,        # MEASURED  slot thickness -> T
-    "bump_l": 15.0,        # MEASURED  floor bump length in from each slot end
-    "bump_h": 6.0,         # MEASURED  floor bump height; the case rests on the bump tops
+    # --- space the case fits in (cabinet.py overrides these from a cabinet file) ---
+    "slot_w": 193.0,       # MEASURED  space length -> L
+    "slot_h": 110.0,       # MEASURED  space height, hinge included (here: slot floor between the bumps to the top) -> D
+    "slot_t": 28.5,        # MEASURED  space thickness -> T
     "slot_fit": 0.3,       # ASSUMED   model clearance per side to the slot (printed outer contours also come
                            #           out ~0.18/side under: clearances.md, desk-grommet ring -> ~0.5/side in x/y)
 
-    # --- outer envelope (closed pair). Nothing may protrude beyond it: the slot leaves ~0.5/side. ---
+    # --- outer envelope (closed pair, hinge excluded). Only the hinge protrudes beyond it, by hinge()["protrude"]. ---
     "L": 192.4,            # DERIVED  slot_w - 2 * slot_fit; x, along the spine
-    "D": 103.7,            # DERIVED  slot_h - bump_h - slot_fit (bump tops to slot top, one gap); y, spine -> front
-    "T": 27.9,             # DERIVED  slot_t - 2 * slot_fit; z. Base 24.25 + lid 3.65, both on the 0.25 + 0.2n grid
+    "D": 103.7,            # DERIVED  slot_h - hinge_allow - slot_fit; y, spine -> front
+    "T": 27.9,             # DERIVED  slot_t - 2 * slot_fit; z. Default: base 24.25 + lid 3.65, both on the 0.25 + 0.2n grid
+                           #          (other sizes are not snapped to the grid: user 2026-12-08)
 
     # --- shell ---
     "wall": 2.4,           # USER 2026-11-30: front and end walls 2.4, full length, base and lid rim (was 1.6 ASSUMED):
@@ -58,8 +58,7 @@ P = {
     "knuckle_relief": 0.5, # ASSUMED  USER (A3'): radial gap knuckle -> pocket in the other part (GPL reference; untested)
     "spine_wall": 3.8,     # DERIVED  pocket reaches pocket_r + hinge_y = 3.0 into the wall + 0.8 (2 lines) left.
                            #          Base spine wall only; the other walls stay `wall`. NOT YET USED by base/lid (task H1a).
-    "hinge_floor_clear": 0.5,  # ASSUMED  clearance hinge -> slot floor between the bumps
-    "hinge_bump_clear": 0.3,   # ASSUMED  clearance in x from anything protruding to the bump ends
+    "hinge_floor_clear": 0.5,  # ASSUMED  clearance hinge -> the space's wall on the hinge side (default: slot floor between the bumps)
     "zones": 2,            # ASSUMED  USER: two hinge zones
     "zone_c": 0.2232,      # ASSUMED  (reviewer) zone centres at 0.2232 L from each end (Bessel points: least lid sag)
     # pin: 2 x 30 stainless dowel (user ordered 2026-11-27; replaces the M3 x 25 screw). No head, no thread. Order along
@@ -123,9 +122,36 @@ P = {
     "c": 0.20,             # MEASURED  PETG slip fit per side, 0.20 Accurate, flow 0.93 (clearances.md)
 }
 
-assert abs(P["L"] - (P["slot_w"] - 2 * P["slot_fit"])) < 1e-9
-assert abs(P["D"] - (P["slot_h"] - P["bump_h"] - P["slot_fit"])) < 1e-9
-assert abs(P["T"] - (P["slot_t"] - 2 * P["slot_fit"])) < 1e-9
+def hinge_allow(P=P):
+    """Room the hinge takes out of slot_h: how far it sticks out past the spine, plus its clearance (6.0)."""
+    return P["knuckle_r"] - P["hinge_y"] + P["hinge_floor_clear"]
+
+
+def envelope(P=P):
+    """(L, D, T) for the space slot_w x slot_h x slot_t. The one place these formulas live."""
+    f = P["slot_fit"]
+    return (P["slot_w"] - 2 * f, P["slot_h"] - hinge_allow(P) - f, P["slot_t"] - 2 * f)
+
+
+# Size minimums (agent, 2026-12-08). Below these the geometry stops making sense; cabinet.py refuses them.
+#   L: the outer latch beam ends at L/2 + max|latch_dx| + beam_l/2 and must stay LATCH_ANCHOR clear of the inner end-wall
+#      face. The default leaves 9.8 there (printed, latch firm); LATCH_ANCHOR = 5.0 is ASSUMED (about half of that).
+#   D: the interior (D - spine_wall - wall) must hold at least one min_pocket pocket.
+#   T: the base must reach below the hinge gussets' foot on the spine face (z = hinge_y - knuckle_r * sqrt2 = -7.16)
+#      plus the floor; the lid is plate + rim_h.
+LATCH_ANCHOR = 5.0
+
+
+def minimums(P=P):
+    """Smallest case (L, D, T) that cabinet.py accepts. See the note above."""
+    import math
+    L = 2 * (max(abs(d) for d in P["latch_dx"]) + P["beam_l"] / 2 + P["wall"] + LATCH_ANCHOR)
+    D = P["spine_wall"] + P["wall"] + P["min_pocket"]
+    T = -(P["hinge_y"] - P["knuckle_r"] * math.sqrt(2)) + P["floor"] + P["plate"] + P["rim_h"]
+    return (L, D, T)
+
+
+assert envelope(P) == (P["L"], P["D"], P["T"]), "default L, D, T literals must equal the formulas exactly (byte-identical STLs)"
 P["grip_x"] = P["L"] / 2   # ASSUMED (reviewer, S6a) recess centre along x
 assert abs(P["groove_depth"] - P["engaged"] - P["groove_gap"]) < 1e-9, "groove_depth - engaged must equal groove_gap"
 assert abs(P["rim_h"] - P["groove_depth"]) < 1e-9, "groove floor is the plate underside: rim_h == groove_depth"
@@ -133,7 +159,6 @@ assert abs(P["rim_h"] - P["groove_depth"]) < 1e-9, "groove floor is the plate un
 # hinge relations (H)
 assert abs(P["kn_head"] + 2 * P["kn_gap"] + P["kn_lid"] + P["kn_press"] - P["pin_len"]) < 1e-9, \
     "pin length = head knuckle + 2 gaps + lid knuckle + press depth (the pin bottoms in the blind hole)"
-assert P["knuckle_r"] - P["hinge_y"] <= P["bump_h"] - P["hinge_floor_clear"] + 1e-9, "hinge protrudes past its budget"
 assert P["knuckle_r"] + P["knuckle_relief"] + P["hinge_y"] <= P["spine_wall"] - 0.8 + 1e-9, "pocket leaves < 0.8 of spine wall"
 assert P["hinge_z"] == 0.0 and P["hinge_y"] <= 0.0, "A3' needs the pivot on the parting plane, at or behind the spine face"
 
@@ -165,13 +190,21 @@ def latch(P=P):
             "interference": P["snap_h"] - P["c"]}
 
 
+def latch_release_deg(P=P):
+    """Lid opening angle (deg) at which the lip stops overlapping the snap bumps (check_divided swing prediction).
+    The lip's inner corner above the lead-in (z = -(lip_h - lead_in)) must rise past the bump's closing face where it
+    meets the lip face (z = -c / tan(ramp_close)): that height over its radius from the hinge axis. 1.24 at D = 103.7."""
+    import math
+    dz = (P["lip_h"] - P["lead_in"]) - P["c"] / math.tan(math.radians(P["ramp_close"]))
+    return math.degrees(dz / ((P["D"] - P["lip_t"]) - P["hinge_y"]))
+
+
 def hinge(P=P):
     """Derived hinge numbers (assembly frame), so tasks share one definition."""
     pocket_r = P["knuckle_r"] + P["knuckle_relief"]
     kn_blind = P["kn_press"] + P["kn_end"]
     zone_len = P["kn_head"] + 2 * P["kn_gap"] + P["kn_lid"] + kn_blind
     protrude = P["knuckle_r"] - P["hinge_y"]                        # below the spine face (y < 0)
-    x_ok = (P["bump_l"] + P["hinge_bump_clear"], P["L"] - P["bump_l"] - P["hinge_bump_clear"])
     centres = [P["zone_c"] * P["L"], (1 - P["zone_c"]) * P["L"]]
     # each zone: insertion end toward the nearer case end, so the pin can be pushed in from beyond the zone
     zones = []
@@ -179,10 +212,9 @@ def hinge(P=P):
         lo, hi = xc - zone_len / 2, xc + zone_len / 2
         head_end = lo if i == 0 else hi
         zones.append({"lo": lo, "hi": hi, "head_x": head_end})     # head_x = the insertion end (pin flush there)
-    for z in zones:
-        assert x_ok[0] <= z["lo"] and z["hi"] <= x_ok[1], "zone outside the bump gap"
+    assert 0.0 <= zones[0]["lo"] and zones[0]["hi"] < zones[1]["lo"] and zones[1]["hi"] <= P["L"], "hinge zones overlap or leave the case"
     return {"pocket_r": pocket_r, "kn_blind": kn_blind, "zone_len": zone_len, "protrude": protrude,
-            "x_ok": x_ok, "zones": zones}
+            "zones": zones}
 
 
 def interior_origin(P=P):

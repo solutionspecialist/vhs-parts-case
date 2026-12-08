@@ -3,8 +3,8 @@
 **Be kind, rewind: parametric clamshell parts cases for VHS cabinets.**
 
 3D-printed storage cases about the size of a VHS tape in its cardboard sleeve (192.4 × 103.7 × 27.9 mm) that slide
-into the slots of a thrift-store VHS cabinet. Plastic clamshell boxes are larger (about 200 × 120 × 30 mm), so in
-storage sized for those the case fits loosely. Each case has a printed hinge, a snap latch built into its lid, and
+into the slots of a thrift-store VHS cabinet. Measure a different drawer, rack or cabinet and the build sizes the case
+to fit it (see [Fit](#fit)). Each case has a printed hinge, a snap latch built into its lid, and
 dividers you describe in one line of text. Ask for a layout, get a base and a lid as STL files, already checked.
 
 ![Four labelled cases standing in a VHS cabinet drawer](images/photos/00_cover_cases_in_drawer.jpg)
@@ -39,17 +39,55 @@ All printed in black PETG.
 
 ## Fit
 
-The case is sized to one cabinet: slots 193 × 110 × 28.5 mm with a 15 mm long, 6 mm tall bump at each end of the
-floor. The case stands spine-down on the two bumps, and the hinge sits in the gap between them. The outer size is
-192.4 × 103.7 × 27.9 mm.
+The prebuilt STLs fit the slots of the cabinet below (193 × 110 × 28.5 mm). For anything else, measure the space and
+build your own.
 
 ![The two-drawer VHS cabinet the case was sized for, with an Add'n Stac logo](images/photos/11_cabinet_add_n_stac.jpg)
 
 The cabinet it was sized for: a two-drawer Add'n Stac VHS cabinet.
 
-**Your cabinet will differ.** Measure your slot and edit `slot_w`, `slot_h`, `slot_t`, `bump_l` and `bump_h` at the top
-of `src/params.py`, then rebuild and read the check output. I have not tried other slot sizes, so treat that as
-experimental. Making this a config file instead of an edit is on the roadmap.
+**Measuring.** Measure the inside of the space the case will go in: length, height and depth, in mm, at the narrowest
+point. Don't worry about which is which. The build takes the longest as the case's length and the shortest as its
+thickness. The hinge sticks out 5.5 mm along one long edge. That comes out of the middle measurement, so the finished
+case fits the space with the hinge on any side.
+
+If the space has a gap at least 6 mm deep along one long edge, you can measure to the bottom of the gap and put the
+hinge into it. The cabinet above has one between the 6 mm bumps at each end of its slot floor, which is why its height
+is 110 and not 104. The case comes out 6 mm taller that way. The build prints where the hinge sections are, and whatever
+the case rests on has to stay clear of them.
+
+**Cabinet file.** Copy `cabinets/example.toml` to a new name and put in your measurements:
+
+```toml
+name = "my_rack"
+size = [200, 115, 30]
+```
+
+To change the clearance, add `slot_fit` (default 0.3 mm per side). Printed parts usually come out a little under size,
+so 0.3 ends up nearer 0.5 in practice.
+
+**Building.**
+
+```
+python src/build_case.py thirds --cabinet cabinets/my_rack.toml
+```
+
+Before it builds, it prints the case size so you can check it against your space:
+
+```
+cabinet my_rack: space 200 x 115 x 30 mm, slot_fit 0.3
+  case       199.4 x 108.7 x 29.4   (114.2 tall with the hinge)
+  hinge      28.7 to 60.3 mm in from each end
+  interior   194.6 x 102.5
+```
+
+The STLs go to `stl/my_rack/`. To work it out by hand at the default clearance: longest − 0.6, middle − 6.3,
+shortest − 0.6.
+
+**Limits.** The space has to be at least 183.4 mm long, because the latch springs are a fixed size, and at least
+30.5 mm high and 13.1 mm thick. Layouts with fixed pocket sizes, like `big_plus_three`, can be too big for a smaller
+space; the error says by how much. So far it has only been tried in one cabinet. If yours doesn't fit,
+[open an issue](../../issues/new?template=doesnt-fit.yml) with your measurements.
 
 ## Quick start
 
@@ -82,7 +120,8 @@ The expression is evaluated with only `cols`, `rows`, `grid`, `fr` and `REST` av
   left, and `REST` is `fr(1)`.
 - Overfull and underfull layouts are errors that say by how much. A pocket under 18 mm triggers a warning.
 
-The interior is 187.6 × 97.5 mm and dividers are 1.2 mm thick.
+At the prebuilt size the interior is 187.6 × 97.5 mm (the table below); a build for another cabinet prints its own.
+Dividers are 1.2 mm thick.
 
 | Name | Layout | Pockets | For |
 |---|---|---|---|
@@ -117,7 +156,9 @@ every check in CAD but are not printed yet. Only PETG has been tried.
 
 - `src/`: the generator. `build_case.py` is the command-line entry point, `params.py` holds every dimension and tags
   each as measured, decided, assumed or derived. `tooling/` holds the shared check code.
-- `stl/`, `images/`: prebuilt files and CAD previews for the named layouts above.
+- `cabinets/`: `example.toml`, a cabinet file to copy (see [Fit](#fit)).
+- `stl/`, `images/`: prebuilt files and CAD previews for the named layouts above. Builds for another cabinet go in a
+  subfolder named after it.
 - `images/photos/`: photos of printed cases.
 - `docs/DESIGN.md`: why it is built this way, including what was tried and rejected.
 - `ROADMAP.md`: what is planned.
