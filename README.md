@@ -115,7 +115,7 @@ The expression is evaluated with only `cols`, `rows`, `grid`, `fr` and `REST` av
   hinge to latch.
 - `rows(...)` splits from the spine to the front. Its dividers run parallel to the hinge.
 - `grid(r, c)` is `r` equal rows, each split into `c` equal columns.
-- A child is a size or a `(size, subtree)` pair, for example `cols((42, rows(89, REST)), REST)`.
+- A child is a size or a `(size, subtree)` pair, for example `cols((42, rows(REST, REST)), REST)`: a 42 mm column split into two equal pockets, and one big pocket beside it.
 - A plain number is the clear width in millimetres between divider faces, `fr(n)` is a ratio share of what is
   left, and `REST` is `fr(1)`.
 - Overfull and underfull layouts are errors that say by how much. A pocket under 18 mm triggers a warning.
