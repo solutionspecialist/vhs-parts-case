@@ -3,15 +3,15 @@
 Every value is tagged MEASURED, ESTIMATED (from ...), DERIVED (from ...) or ASSUMED. All mm.
 Slicer settings that go with these values (not dimensions): print solid, top shells 5.
 
-Size: the case, hinge included, fits a box-shaped space slot_w x slot_h x slot_t (cabinet.py loads other sizes from a
-TOML file; see README "Fit"). The hinge sticks out past the spine, so it takes hinge_allow out of slot_h.
+Size: the case, hinge included, fits a box-shaped space slot_w x slot_h x slot_t (casefile.py loads other sizes from a
+case file; see README "Fit"). The hinge sticks out past the spine, so it takes hinge_allow out of slot_h.
 Default space (user, 2026-11-25, one slot of the Add'n Stac cabinet): 193 x 110 x 28.5. That slot has a 6 mm bump at
 each end of its floor; the case stands spine-down on the bump tops and the hinge sits in the gap between them, so the
 110 is measured to the slot floor (the bottom of the gap the hinge goes into).
 """
 
 P = {
-    # --- space the case fits in (cabinet.py overrides these from a cabinet file) ---
+    # --- space the case fits in (casefile.py overrides these from a case file) ---
     "slot_w": 193.0,       # MEASURED  space length -> L
     "slot_h": 110.0,       # MEASURED  space height, hinge included (here: slot floor between the bumps to the top) -> D
     "slot_t": 28.5,        # MEASURED  space thickness -> T
@@ -133,7 +133,7 @@ def envelope(P=P):
     return (P["slot_w"] - 2 * f, P["slot_h"] - hinge_allow(P) - f, P["slot_t"] - 2 * f)
 
 
-# Size minimums (agent, 2026-12-08). Below these the geometry stops making sense; cabinet.py refuses them.
+# Size minimums (agent, 2026-12-08). Below these the geometry stops making sense; casefile.py refuses them.
 #   L: the outer latch beam ends at L/2 + max|latch_dx| + beam_l/2 and must stay LATCH_ANCHOR clear of the inner end-wall
 #      face. The default leaves 9.8 there (printed, latch firm); LATCH_ANCHOR = 5.0 is ASSUMED (about half of that).
 #   D: the interior (D - spine_wall - wall) must hold at least one min_pocket pocket.
@@ -143,7 +143,7 @@ LATCH_ANCHOR = 5.0
 
 
 def minimums(P=P):
-    """Smallest case (L, D, T) that cabinet.py accepts. See the note above."""
+    """Smallest case (L, D, T) that casefile.py accepts. See the note above."""
     import math
     L = 2 * (max(abs(d) for d in P["latch_dx"]) + P["beam_l"] / 2 + P["wall"] + LATCH_ANCHOR)
     D = P["spine_wall"] + P["wall"] + P["min_pocket"]

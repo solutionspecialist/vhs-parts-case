@@ -1,5 +1,5 @@
 name: Doesn't fit my cabinet
-description: A case built with a cabinet file came out too big, too small or the wrong shape for your space.
+description: A case built from a case file came out too big, too small or the wrong shape for your space.
 title: "Doesn't fit: "
 labels: ["fit"]
 body:
@@ -14,14 +14,14 @@ body:
     id: size
     attributes:
       label: Your measurements (mm)
-      description: The three inside measurements you used, at the narrowest point, as in your cabinet file.
+      description: The three inside measurements you used, at the narrowest point, as in your case file.
       placeholder: "200, 115, 30"
     validations:
       required: true
   - type: textarea
     id: file
     attributes:
-      label: Your cabinet file
+      label: Your case file
       description: Paste the whole .toml file.
       render: toml
     validations:
@@ -30,7 +30,7 @@ body:
     id: output
     attributes:
       label: The size lines the build printed
-      description: The four lines starting with "cabinet ...", or the error if it refused.
+      description: The four size lines it printed first, or the error if it refused.
       render: text
   - type: textarea
     id: problem

@@ -1,0 +1,14 @@
+# Case file: copy this, rename it (the name becomes the output folder), and change the numbers.
+# Build with:  python src/build_case.py cases/example.toml
+# See "Fit" in the README for how to measure.
+
+# Inside of the space the case goes in, in mm, at the narrowest point. Any order.
+# These are the Add'n Stac cabinet's slots, which the prebuilt STLs fit. Its height (110) is measured to the
+# slot floor between the two floor bumps, because the hinge sits in the gap between them.
+size = [193, 110, 28.5]
+
+# A name from src/layouts.py, or your own, e.g. "cols(40, REST, 22)". See "Layout syntax" in the README.
+layout = "thirds"
+
+# Optional: gap per side between the case and the space, in mm (default 0.3).
+# clearance = 0.3

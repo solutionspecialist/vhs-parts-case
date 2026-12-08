@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - "src/**"
-      - "cabinets/**"
+      - "cases/**"
       - "requirements.txt"
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python src/test_layout.py
-      - run: python src/test_cabinet.py
+      - run: python src/test_casefile.py
 
   full-builds:
     # Minutes per layout, so not on every push: only on pull requests that touch the code, on release tags (v*),
@@ -44,9 +44,9 @@ jobs:
           for name in $layouts; do
             python src/build_case.py "$name"
           done
-      - name: Cabinet files (example.toml must give byte-identical STLs to the default; test_a is a made-up size)
+      - name: Case files (cases/example.toml must give byte-identical STLs to the default thirds; test_a is a made-up size)
         run: |
-          python src/build_case.py thirds --cabinet cabinets/example.toml
-          cmp stl/case_thirds_base.stl stl/example/case_thirds_base.stl
-          cmp stl/case_thirds_lid.stl stl/example/case_thirds_lid.stl
-          python src/build_case.py thirds --cabinet src/test_cabinets/test_a.toml
+          python src/build_case.py cases/example.toml
+          cmp stl/case_thirds_base.stl stl/example/example_base.stl
+          cmp stl/case_thirds_lid.stl stl/example/example_lid.stl
+          python src/build_case.py src/test_cases/test_a.toml

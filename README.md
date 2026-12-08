@@ -56,38 +56,41 @@ hinge into it. The cabinet above has one between the 6 mm bumps at each end of i
 is 110 and not 104. The case comes out 6 mm taller that way. The build prints where the hinge sections are, and whatever
 the case rests on has to stay clear of them.
 
-**Cabinet file.** Copy `cabinets/example.toml` to a new name and put in your measurements:
+**Case file.** Copy `cases/example.toml`, give it a name of your own (letters, digits, `-` and `_`), and put in your
+measurements and a layout:
 
 ```toml
-name = "my_rack"
 size = [200, 115, 30]
+layout = "thirds"
 ```
 
-To change the clearance, add `slot_fit` (default 0.3 mm per side). Printed parts usually come out a little under size,
-so 0.3 ends up nearer 0.5 in practice.
+`layout` is a name from the table under [Layout syntax](#layout-syntax), or your own, such as
+`"cols(40, REST, 22)"`. To change the gap between the case and the space, add `clearance` (default 0.3 mm per side).
+Printed parts usually come out a little under size, so 0.3 ends up nearer 0.5 in practice.
 
 **Building.**
 
 ```
-python src/build_case.py thirds --cabinet cabinets/my_rack.toml
+python src/build_case.py cases/my_rack.toml
 ```
 
 Before it builds, it prints the case size so you can check it against your space:
 
 ```
-cabinet my_rack: space 200 x 115 x 30 mm, slot_fit 0.3
+my_rack: space 200 x 115 x 30 mm, clearance 0.3
   case       199.4 x 108.7 x 29.4   (114.2 tall with the hinge)
   hinge      28.7 to 60.3 mm in from each end
   interior   194.6 x 102.5
 ```
 
-The STLs go to `stl/my_rack/`. To work it out by hand at the default clearance: longest − 0.6, middle − 6.3,
-shortest − 0.6.
+The STLs and a preview go to `stl/my_rack/`, named after the file. To work the size out by hand at the default
+clearance: longest − 0.6, middle − 6.3, shortest − 0.6. For a second layout in the same space, copy the file and
+change the `layout` line.
 
 **Limits.** The space has to be at least 183.4 mm long, because the latch springs are a fixed size, and at least
 30.5 mm high and 13.1 mm thick. Layouts with fixed pocket sizes, like `big_plus_three`, can be too big for a smaller
 space; the error says by how much. So far it has only been tried in one cabinet. If yours doesn't fit,
-[open an issue](../../issues/new?template=doesnt-fit.yml) with your measurements.
+[open an issue](../../issues/new?template=doesnt-fit.yml) with your case file.
 
 ## Quick start
 
@@ -120,7 +123,7 @@ The expression is evaluated with only `cols`, `rows`, `grid`, `fr` and `REST` av
   left, and `REST` is `fr(1)`.
 - Overfull and underfull layouts are errors that say by how much. A pocket under 18 mm triggers a warning.
 
-At the prebuilt size the interior is 187.6 × 97.5 mm (the table below); a build for another cabinet prints its own.
+At the prebuilt size the interior is 187.6 × 97.5 mm (the table below); a build from a case file prints its own.
 Dividers are 1.2 mm thick.
 
 | Name | Layout | Pockets | For |
@@ -156,9 +159,9 @@ every check in CAD but are not printed yet. Only PETG has been tried.
 
 - `src/`: the generator. `build_case.py` is the command-line entry point, `params.py` holds every dimension and tags
   each as measured, decided, assumed or derived. `tooling/` holds the shared check code.
-- `cabinets/`: `example.toml`, a cabinet file to copy (see [Fit](#fit)).
-- `stl/`, `images/`: prebuilt files and CAD previews for the named layouts above. Builds for another cabinet go in a
-  subfolder named after it.
+- `cases/`: `example.toml`, a case file to copy (see [Fit](#fit)).
+- `stl/`, `images/`: prebuilt files and CAD previews for the named layouts above. Builds from a case file go in a
+  subfolder named after the file.
 - `images/photos/`: photos of printed cases.
 - `docs/DESIGN.md`: why it is built this way, including what was tried and rejected.
 - `ROADMAP.md`: what is planned.

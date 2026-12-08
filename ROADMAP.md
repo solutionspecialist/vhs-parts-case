@@ -25,6 +25,6 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 
 - Layouts are guillotine trees: every cut spans its whole region. An L-shaped pocket must come from nesting.
 - Pockets are not sealed at the front where the latch rule shortens a divider.
-- Tested on one cabinet, one printer, one material. Cabinet files for other sizes build and pass every check, but no
+- Tested on one cabinet, one printer, one material. Case files for other sizes build and pass every check, but no
   other size has been printed yet.
 - The hinge pins are pressed in and cannot be removed. A cracked knuckle means reprinting that part.

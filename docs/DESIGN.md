@@ -18,7 +18,8 @@ a plain rectangle, 192.4 × 103.7 × 27.9 mm, standing on the bump tops. The hin
 envelope: it protrudes 5.5 mm below the spine into the 6 mm gap between the bumps. All of the printed cases fit every
 slot of the cabinet: snug, not tight.
 
-**Other cabinets.** A cabinet file gives the inside size of any box-shaped space, in any order (`src/cabinet.py`). The
+**Other cabinets.** A case file gives the inside size of any box-shaped space, in any order, plus the layout
+(`src/casefile.py`); one file describes one case, so sharing it shares exactly that case. The
 longest measurement sets the length, the shortest the thickness. The hinge always takes 6.0 mm (5.5 protrusion plus
 0.5 clearance) out of the middle one, so the case and its hinge fit the box whichever face the hinge ends up on. That
 keeps the hinge where it was proven and means a drawer, rack or slot all need the same three numbers. Nothing about
@@ -26,11 +27,12 @@ floor bumps is modelled. A space with a gap along one edge, like this cabinet, c
 hinge goes into it; that is the user's call, and the README explains it. The prebuilt size is exactly that case:
 110 is measured to the slot floor, so the default STLs did not change.
 
-Considered and dropped while designing the cabinet file (2026-12-08): bump settings with the case turned over for low
-bumps (more to explain than it saves), and moving the pivot inside the case for flat floors (see "Hinge fully inside
+Considered and dropped while designing the case file (2026-12-08): bump settings with the case turned over for low
+bumps (more to explain than it saves), a separate printer file for pin settings (one file is
+simpler; pin type and a single hole adjustment go into the case file when the filament pin merges), and moving the pivot inside the case for flat floors (see "Hinge fully inside
 the envelope" under Rejected). Sizes are not snapped to the layer grid; the slicer rounds the base height if needed.
 
-Minimums, below which a cabinet file is refused (`params.minimums()`): length 182.8 (the outer latch beam must stay
+Minimums, below which a case file is refused (`params.minimums()`): length 182.8 (the outer latch beam must stay
 5 mm clear of the end wall; the prebuilt case has 9.8), height 24.2 (one 18 mm pocket), thickness 12.46 (the base must
 reach below the hinge gussets plus the floor). A case at all three minimums was built and passed every check; none
 has been printed.
