@@ -91,6 +91,7 @@ The interior is 187.6 × 97.5 mm and dividers are 1.2 mm thick.
 | `long_items` | `rows(REST, REST, REST)` | 3 × 187.6 × 31.7 | bits, wires, headers |
 | `big_plus_three` | `cols(120, (REST, rows(REST, REST, REST)))` | 120 × 97.5 + 3 × 66.4 × 31.7 | one bulky item and small parts |
 | `custom_dupont` | see `src/layouts.py` | 166.4 × 30, 2 × 82.6 × 32.5, 5 × 32.3 × 32.5, 20 × 97.5 | crimp-kit sorting: connectors, crimp strips |
+| `screws_10_24` | see `src/layouts.py` | 80 × 97.5 + 6 × 34.7 × 48.1 | 10-24 pan-head screws by length: 1½" in the big pocket |
 | `empty` | `REST` | 1 × 187.6 × 97.5 | no dividers |
 
 **Latch rule (R8):** a hinge-to-latch divider that would meet the front wall within a latch beam's span (plus
@@ -110,7 +111,7 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 ## Status
 
 Printed and tested: the empty case (fits every slot of the cabinet it was designed for, the latch force was raised
-by 0.1 mm of bump height and is firm), `thirds`, `big_plus_three` and `custom_dupont` (an example of a custom layout for a specific kit). `hardware` and `long_items` are built and pass
+by 0.1 mm of bump height and is firm), `thirds`, `big_plus_three` and `custom_dupont` (an example of a custom layout for a specific kit). `hardware`, `long_items` and `screws_10_24` are built and pass
 every check in CAD but are not printed yet. Only PETG has been tried.
 
 ## Repository layout
