@@ -75,6 +75,25 @@ Q = dict(params.P)
 casefile.apply(Q, load_text(f'layout = "thirds"\nsize = [{mL + 0.6}, {mD + 6.3}, {mT + 0.6}]\n'))
 row("at the minimum: accepted, L", round(mL, 6), round(Q["L"], 6))
 
+# pin, hole_adjust, latch_adjust (2026-12-11). Expected values written before the code.
+base = 'layout = "thirds"\nsize = [193, 110, 28.5]\n'
+Q = dict(params.P); casefile.apply(Q, load_text(base + 'pin = "filament"\nhole_adjust = 0\nlatch_adjust = 0.0\n'))
+row("explicit defaults: keys that differ from the default", [], [k for k in params.P if Q[k] != params.P[k]])
+Q = dict(params.P); casefile.apply(Q, load_text(base + 'hole_adjust = 0.1\n'))
+row("hole +0.1 filament: base, lid", (1.95, 2.05), (Q["fp_base_hole"], Q["fp_lid_hole"]))
+row("hole +0.1 filament: steel holes untouched", (2.0, 2.3), (Q["pin_press"], Q["pin_clear"]))
+Q = dict(params.P); casefile.apply(Q, load_text(base + 'pin = "steel"\nhole_adjust = -0.05\n'))
+row("steel -0.05: pin, base, lid", ("steel", 1.95, 2.25), (Q["pin"], Q["pin_press"], Q["pin_clear"]))
+row("steel -0.05: filament holes untouched", (1.85, 1.95), (Q["fp_base_hole"], Q["fp_lid_hole"]))
+Q = dict(params.P); casefile.apply(Q, load_text(base + 'latch_adjust = 0.1\n'))
+row("latch +0.1: snap_h, win_snap_h, r8_gap", (0.9, 0.8, 1.1), (Q["snap_h"], Q["win_snap_h"], Q["r8_gap"]))
+k = params.latch(Q)
+row("latch +0.1: bump stays on the beam", True, k["bump_z0"] >= -k["beam_hz"])
+Q = dict(params.P); casefile.apply(Q, load_text(base + 'latch_adjust = -0.2\n'))
+row("latch -0.2: snap_h, win_snap_h, r8_gap", (0.6, 0.5, 0.8), (Q["snap_h"], Q["win_snap_h"], Q["r8_gap"]))
+row("latch -0.2: R8 rule still holds", True, Q["r8_gap"] >= Q["snap_h"] - Q["c"] + 0.4 - 1e-9)
+row("defaults untouched after adjusted copies", (0.8, 1.85, "filament"), (params.P["snap_h"], params.P["fp_base_hole"], params.P["pin"]))
+
 # refusals, each with its own message
 refused("too short", 'layout = "thirds"\nsize = [170, 110, 28.5]\n', "length")
 refused("too thin", 'layout = "thirds"\nsize = [193, 110, 12]\n', "thickness")
@@ -87,6 +106,12 @@ refused("old key slot_fit", 'layout = "thirds"\nsize = [193, 110, 28.5]\nslot_fi
 refused("no size", 'layout = "thirds"\n', "'size' is missing")
 refused("no layout", 'size = [193, 110, 28.5]\n', "'layout' is missing")
 refused("layout not text", 'size = [193, 110, 28.5]\nlayout = 3\n', "needs text in quotes")
+refused("pin brass", base + 'pin = "brass"\n', "must be \"filament\" or \"steel\"")
+refused("hole_adjust 0.3", base + 'hole_adjust = 0.3\n', "between -0.2 and +0.2")
+refused("latch_adjust -0.4", base + 'latch_adjust = -0.4\n', "between -0.3 and +0.1")
+refused("latch_adjust +0.3 (bump would leave the beam)", base + 'latch_adjust = 0.3\n', "between -0.3 and +0.1")
+refused("latch_adjust text", base + 'latch_adjust = "firm"\n', "needs a number")
+refused("typo latch_ajust", base + 'latch_ajust = 0.1\n', "did you mean 'latch_adjust'")
 refused("clearance 2", 'layout = "thirds"\nsize = [193, 110, 28.5]\nclearance = 2\n', "between 0 and")
 try:
     load_text('layout = "thirds"\nsize = [193, 110, 28.5]\n', name="my rack")

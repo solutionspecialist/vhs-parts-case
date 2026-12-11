@@ -29,7 +29,7 @@ hinge goes into it; that is the user's call, and the README explains it. The pre
 
 Considered and dropped while designing the case file (2026-12-08): bump settings with the case turned over for low
 bumps (more to explain than it saves), a separate printer file for pin settings (one file is
-simpler; pin type and a single hole adjustment go into the case file when the filament pin merges), and moving the pivot inside the case for flat floors (see "Hinge fully inside
+simpler; pin type and a single hole adjustment are in the case file as `pin` and `hole_adjust`), and moving the pivot inside the case for flat floors (see "Hinge fully inside
 the envelope" under Rejected). Sizes are not snapped to the layer grid; the slicer rounds the base height if needed.
 
 Minimums, below which a case file is refused (`params.minimums()`): length 176.8 (the outer latch beam must stay
@@ -56,7 +56,14 @@ parting plane with the pin 1.5 mm behind the spine. The base knuckles sit on 45�
 and the lid face of the knuckles is cut flat. The other part has radius-4.5 pockets (0.5 mm radial relief) for the
 knuckles to turn in.
 
-- **Pins:** one 2 × 30 mm stainless dowel per zone. It passes through a base knuckle (press fit), the lid knuckle (turns
+- **Pins (default since 2026-12-06): filament.** One pin per zone cut from 1.75 mm PLA, 31.6 mm face to face, through
+  both base knuckles (1.85 mm, friction) and the lid knuckle (1.95 mm, turns freely), with 3.6 mm countersinks at both
+  outer faces for optional melted heads. Sizes from a pin block (1.65 to 2.05 mm in 0.05 steps) with filament measured
+  at 1.60 to 1.70 mm: 1.85 is the first hole the pin goes all the way into, 1.95 spins freely. A hinge coupon took about
+  100 open-and-close cycles with no pin movement, flush-cut and with no heads, and a full `empty` case printed with
+  filament pins closes, latches and fits the cabinet slot (2026-12-10). Not tested: a pin cut from a 1.60 mm thin spot,
+  long-term creep, heat. `hole_adjust` in a case file moves every hole by the same amount, read off the pin block.
+- **Pins (option): steel.** One 2 × 30 mm stainless dowel per zone. It passes through a base knuckle (press fit), the lid knuckle (turns
   freely on the pin) and ends in a second base knuckle (blind, press fit; the pin bottoms there and sits flush at the
   insertion end). Once pressed in it cannot be removed: a cracked knuckle means reprinting that part.
 - **Hole sizes** (tested with a pin-hole block): 1.9 mm press needs great effort (too much for the small knuckles), 2.0
@@ -75,9 +82,9 @@ knuckles to turn in.
 - **Why slits:** with 2.4 mm walls the whole wall is too stiff a spring. The bump overlap needed for about 12 N would be
   roughly 0.05 to 0.1 mm, below print error. The slits give each bump its own softer spring, so the overlap can be 0.5 mm.
 - **Bump height 0.8 mm, beams 22 mm (2026-12-11).** History: the first print used a 0.6 mm bump and 28 mm beams and was
-  slightly light; 0.7 mm (overlap 0.5) felt firm empty, but a `screws_10_24` case holding 69 stainless 10-24 × 1½" screws
+  slightly light; 0.7 mm (overlap 0.5) felt firm empty, but a `big_plus_six` case holding 69 stainless 10-24 × 1½" screws
   (about 390 g) fell open when held upside down. The beams were shortened to 22 mm (about 2× stiffer) and the bump raised
-  to 0.8 mm (overlap 0.6). Printed as `long_items` with the same 390 g of screws: holds upside down and only opens with a
+  to 0.8 mm (overlap 0.6). Printed as `three_lanes` with the same 390 g of screws: holds upside down and only opens with a
   real shake; still opens easily by pressing the front wall. The lid windows are cut 0.1 mm below the bump, so the closed
   latch sits about 0.07 mm preloaded. The model estimates about 37 N opening and 21 N closing, but the old latch's failure
   suggests the model is about 2× optimistic (it treats the front wall as rigid, and the wall visibly flexes), so treat
@@ -112,7 +119,8 @@ latch slit zone staying empty, the closed overlap (the latch preload only), and 
 - **Full-length pin:** holes misalign over 190 mm.
 - **M3 screw pins:** briefly chosen, then replaced by dowels: a smooth pin instead of the lid turning on a thread, and
   no screw head.
-- **1.75 mm filament pins:** at the time, weaker than steel and needed a melted head. Revisited on the roadmap.
+- **1.75 mm filament pins:** first dropped as weaker than steel and needing a melted head. Revisited and adopted as
+  the default (see Pins above): friction alone holds a flush-cut pin in a 1.85 mm hole.
 - **Hinge fully inside the envelope:** needs an 8 mm spine wall plus a full-length cut in the base for the lid's swing.
 - **Recessed screw heads (r4.5 hinge):** costs 1 mm of depth just to hide the heads.
 - **Brass rod:** more work than this needs.

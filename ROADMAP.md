@@ -4,23 +4,11 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 
 ## Next
 
-1. **Filament hinge pin.** A pin cut from 1.75 mm PLA filament, so the whole case is printable. Tested on branch
-   `wip/filament-pin` with filament that measured 1.60 to 1.70 mm:
-   - Test block (`src/build_pin_coupon.py`): 1.85 mm is the first hole the pin goes all the way into (turns with drag);
-     1.95 mm spins freely.
-   - Hinge coupon (`src/build_pin_hinge_coupon.py`): 1.85 mm through both base knuckles, 1.95 mm in the lid knuckle,
-     3.6 mm countersinks at both outer faces. A flush-cut pin holds by friction alone; about 100 open-and-close cycles
-     with no pin movement. Melted heads in the countersinks are an optional fallback, so the countersinks stay.
-   - Not tested: a pin cut from a 1.60 mm thin spot, long-term creep, heat.
-   - Done: the pin type is a setting, `P["pin"]` in `src/params.py` (`"filament"` default, `"steel"` for the
-     2 x 30 dowel; the hole sets are not interchangeable). Every layout in `stl/` is rebuilt with filament holes;
-     `src/check_case.py` checks the pin path. Cut the pin 31.6 mm (face to face) before melting the heads.
-   - Full case printed 2026-12-10 (`case_empty`): hinge good, pin holds, closes and latches. Not yet confirmed: slot fit.
-   - Remaining: update the README and `docs/DESIGN.md`.
-2. **More case-file fields:** `pin` (filament or steel), `hole_adjust` and `latch_adjust` (mm added to the 0.8 mm bump,
-   -0.3 to +0.3; lid windows and the R8 gap follow it). The latch default was firmed up on 2026-12-11 (see
-   `docs/DESIGN.md`); `latch_adjust` is for printers and loads that need more or less.
-3. **Print the untried layout** (`hardware`) and report what needs changing. `long_items` (hinge-parallel dividers
+1. **Firmer latch range.** `latch_adjust` stops at +0.1 mm: the bump has to sit on the 2.8 mm spring beam. Going
+   firmer needs a deeper lip and tongue or a steeper closing ramp. Only worth it if +0.1 isn't enough for someone.
+2. **Latch checks without dividers.** The latch geometry checks run in builds with dividers and in `check_case.py`
+   (default size only); a build with no dividers skips them. Run them in every build.
+3. **Print the untried layout** (`grid_2x4`) and report what needs changing. `three_lanes` (hinge-parallel dividers
    only) was printed 2026-12-11 and is fine.
 4. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
    are guesses so readers know what to trust.
