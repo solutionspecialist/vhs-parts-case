@@ -124,11 +124,11 @@ P = {
     "lip_y0": 3.0,         # ASSUMED (agent, N) lid lip on the ends starts at y = 3.0 (= corner_r: past the spine-corner
                            #          arc, where the lip would thin to a sliver); base end step starts c earlier (2.8)
     "latch_dx": (-70.0, -30.0, 30.0, 70.0),   # ASSUMED (agent, N) beam centres relative to L/2: >= 48 apart, clear of the grip
-    "beam_l": 28.0,        # ASSUMED (agent, N) slit spring beam length (fixed both ends); bridge 28 <= 30 MEASURED OK
+    "beam_l": 22.0,        # USER 2026-12-10 (was 28): stiffer beam for a firmer latch (k ~ 1/L^3, about 2x); bridge 22 <= 30 OK
     "slit_h": 0.4,         # ASSUMED (agent, N) horizontal slit under each beam (2 layers); beam height = lip_h + c - slit_h
-    "snap_h": 0.7,         # USER 2026-12-01 (was 0.6): ~+25% overlap (0.4 -> 0.5) for a firmer latch; interference = snap_h - c
-    "win_snap_h": 0.6,     # the lid window stays cut for the PRINTED v1 lid (bump 0.6): the lid is not reprinted (user 2026-12-01).
-                           #          Consequence: with the 0.7 bump the closed latch sits ~0.07 mm preloaded.
+    "snap_h": 0.8,         # USER 2026-12-10 (was 0.7; 0.6 before 2026-12-01): overlap 0.5 -> 0.6, keeps r8_gap 1.0 legal; interference = snap_h - c
+    "win_snap_h": 0.7,     # USER 2026-12-10: window cut 0.1 below the bump, keeping the ~0.07 mm closed preload of the tested 0.7/0.6 pair.
+                           #          (was 0.6: cut for the printed v1 lid; that lid is not part of any new print).
     "snap_l": 8.0,         # ASSUMED (agent, N) snap bump length along x, centred on the beam
     "snap_crest": 0.3,     # ASSUMED (agent, N) flat crest of the snap bump (z)
     "r8_gap": 1.0,         # ASSUMED (agent, R8) a divider that meets a latch beam stops this far short of the front wall:
