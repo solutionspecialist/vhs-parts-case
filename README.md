@@ -35,7 +35,7 @@ All printed in black PETG.
 | ![Case with the lid opened flat, showing both hinge zones](images/photos/05_big_plus_three_lid_flat_hinge.jpg) | ![Closed case next to a 30 cm ruler](images/photos/10_scale_ruler.jpg) |
 | The lid opens to about 190° on two hinge zones with steel pins. | Scale: 192.4 mm long. |
 | ![Front edge of a closed case, showing a snap bump seated in its lid window](images/photos/08_latch_closed.jpg) | ![Base front edge with the lid lifted, showing the slit under the spring beam](images/photos/09_latch_slit_under_beam.jpg) |
-| Latch closed: the snap bump sits in a window in the lid's lip. | A 0.4 mm slit under each 28 mm beam lets the bump flex. |
+| Latch closed: the snap bump sits in a window in the lid's lip. | A 0.4 mm slit under each spring beam lets the bump flex (photo: the earlier 28 mm beam; now 22 mm). |
 
 ## Fit
 
@@ -152,9 +152,10 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 
 ## Status
 
-Printed and tested: the empty case (fits every slot of the cabinet it was designed for, the latch force was raised
-by 0.1 mm of bump height and is firm), `thirds`, `big_plus_three` and `custom_dupont` (an example of a custom layout for a specific kit). `hardware`, `long_items` and `screws_10_24` are built and pass
-every check in CAD but are not printed yet. Only PETG has been tried.
+Printed and tested: the empty case (fits every slot of the cabinet it was designed for), `thirds`, `big_plus_three`,
+`custom_dupont` (an example of a custom layout for a specific kit), `screws_10_24` and `long_items`. The current latch
+(22 mm beams, 0.8 mm bump) was tested on `long_items` holding about 390 g upside down; the other printed cases have the
+earlier, softer latch. `hardware` is built and passes every check in CAD but is not printed yet. Only PETG has been tried.
 
 ## Repository layout
 

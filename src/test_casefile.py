@@ -70,7 +70,7 @@ row("clearance 0.1 warns", True, bool(casefile.apply(dict(params.P), load_text('
 
 # minimums: exactly at the minimum is accepted, just under is refused
 mL, mD, mT = params.minimums()
-row("minimums (L, D, T)", (182.8, 24.2, 12.46), (round(mL, 2), round(mD, 2), round(mT, 2)))
+row("minimums (L, D, T)", (176.8, 24.2, 12.46), (round(mL, 2), round(mD, 2), round(mT, 2)))
 Q = dict(params.P)
 casefile.apply(Q, load_text(f'layout = "thirds"\nsize = [{mL + 0.6}, {mD + 6.3}, {mT + 0.6}]\n'))
 row("at the minimum: accepted, L", round(mL, 6), round(Q["L"], 6))

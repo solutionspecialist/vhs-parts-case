@@ -32,9 +32,9 @@ bumps (more to explain than it saves), a separate printer file for pin settings 
 simpler; pin type and a single hole adjustment go into the case file when the filament pin merges), and moving the pivot inside the case for flat floors (see "Hinge fully inside
 the envelope" under Rejected). Sizes are not snapped to the layer grid; the slicer rounds the base height if needed.
 
-Minimums, below which a case file is refused (`params.minimums()`): length 182.8 (the outer latch beam must stay
-5 mm clear of the end wall; the prebuilt case has 9.8), height 24.2 (one 18 mm pocket), thickness 12.46 (the base must
-reach below the hinge gussets plus the floor). A case at all three minimums was built and passed every check; none
+Minimums, below which a case file is refused (`params.minimums()`): length 176.8 (the outer latch beam must stay
+5 mm clear of the end wall; the prebuilt case has 12.8; 182.8 before the beams went from 28 to 22 mm), height 24.2 (one 18 mm pocket), thickness 12.46 (the base must
+reach below the hinge gussets plus the floor). A case at all three minimums was built and passed every check (rebuilt 2026-12-11 for the 22 mm beams); none
 has been printed.
 
 ## Shell
@@ -68,15 +68,20 @@ knuckles to turn in.
 
 - **Rabbet lip** on the front and both ends; the hinge locates the spine side. The base keeps a 1.0 mm inner tongue up to
   the parting plane. The lid's 1.2 mm outer lip hangs 3.0 mm over it with a 0.2 mm gap.
-- **Latch**, combined with the lip: four slit-cut spring beams in the base tongue (28 mm long, fixed at both ends,
+- **Latch**, combined with the lip: four slit-cut spring beams in the base tongue (22 mm long, fixed at both ends,
   flexing along the layers). Each has a snap bump that clicks into a window in the lid's lip. 45° opening and 30° closing
   ramps. It opens by lifting at the grip, like a VHS clamshell. The design load is up to 1 kg upside down with a 10 to 15 N
   opening pull. These figures are design targets, not measurements.
 - **Why slits:** with 2.4 mm walls the whole wall is too stiff a spring. The bump overlap needed for about 12 N would be
   roughly 0.05 to 0.1 mm, below print error. The slits give each bump its own softer spring, so the overlap can be 0.5 mm.
-- **Bump height 0.7 mm.** The first print used 0.6 mm and the latch was slightly light. 0.7 mm raises the overlap from 0.4
-  to 0.5 mm. The lid was not reprinted: its windows stay cut for the 0.6 mm bump, so the closed latch sits about 0.07 mm
-  preloaded. The result is firm.
+- **Bump height 0.8 mm, beams 22 mm (2026-12-11).** History: the first print used a 0.6 mm bump and 28 mm beams and was
+  slightly light; 0.7 mm (overlap 0.5) felt firm empty, but a `screws_10_24` case holding 69 stainless 10-24 × 1½" screws
+  (about 390 g) fell open when held upside down. The beams were shortened to 22 mm (about 2× stiffer) and the bump raised
+  to 0.8 mm (overlap 0.6). Printed as `long_items` with the same 390 g of screws: holds upside down and only opens with a
+  real shake; still opens easily by pressing the front wall. The lid windows are cut 0.1 mm below the bump, so the closed
+  latch sits about 0.07 mm preloaded. The model estimates about 37 N opening and 21 N closing, but the old latch's failure
+  suggests the model is about 2× optimistic (it treats the front wall as rigid, and the wall visibly flexes), so treat
+  those as upper bounds. Peak beam strain about 1.5 %.
 - **Divider rule (R8):** a hinge-to-latch divider that would meet the front wall within a beam's span (plus 3 mm) stops
   1.0 mm short of it. Otherwise a divider would fill the 0.4 mm slit under the beam, and a divider behind the beam would
   brace it, so the latch force would depend on the layout. The 1.0 mm is the beam's 0.5 mm inward deflection plus 0.5 mm
