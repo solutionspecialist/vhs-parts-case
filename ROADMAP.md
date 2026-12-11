@@ -20,8 +20,8 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 2. **More case-file fields:** `pin` (filament or steel), `hole_adjust` and `latch_adjust` (mm added to the 0.8 mm bump,
    -0.3 to +0.3; lid windows and the R8 gap follow it). The latch default was firmed up on 2026-12-11 (see
    `docs/DESIGN.md`); `latch_adjust` is for printers and loads that need more or less.
-3. **Print the untried layouts** (`hardware`, `long_items`) and report what needs changing.
-   `long_items` comes first because it is the only one built entirely from hinge-parallel dividers.
+3. **Print the untried layout** (`hardware`) and report what needs changing. `long_items` (hinge-parallel dividers
+   only) was printed 2026-12-11 and is fine.
 4. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
    are guesses so readers know what to trust.
 
