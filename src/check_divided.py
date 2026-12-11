@@ -15,7 +15,8 @@ rim_h 2.0, c 0.2, r8_gap 1.0):
   bodies          base 1, lid 1
   closed          base n lid = the latch preload alone: 4 snap_l 0.5 d^2, d = win_z0 - (bump_z0 + c) (0.085 at snap_h 0.7);
                   the ribs and dividers add nothing
-  swing           lid about the hinge axis: overlap only at the 4 bumps up to ~1.2 deg, none then, first other contact
+  swing           lid about the hinge axis: overlap only at the 4 bumps up to latch_release_deg(P) (1.24 deg at the default
+                  D; more for a shorter case: the lip corner sits closer to the axis), none then, first other contact
                   ~199 deg (the empty case's value; a divider or rib must not change it)
 """
 import math
@@ -27,7 +28,7 @@ sys.path.insert(0, str(HERE))
 
 from build123d import Box, Pos, Rot
 
-from params import P, interior, interior_origin, latch
+from params import P, interior, interior_origin, latch, latch_release_deg
 
 
 def run(lay, grooves, b, l):
@@ -91,7 +92,9 @@ def run(lay, grooves, b, l):
 
     print("--- swing (0 to 205 deg) ---")
     hy, hz = P["hinge_y"], P["hinge_z"]
-    angles = [i * 0.2 for i in range(0, 11)] + list(range(4, 181, 4)) + list(range(184, 206, 1))
+    rel = latch_release_deg(P)
+    fine = int(math.ceil((rel + 1.0) / 0.2))                 # 0.2 deg steps until 1 deg past the predicted release
+    angles = [i * 0.2 for i in range(0, fine + 1)] + [a for a in range(4, 181, 4) if a > fine * 0.2] + list(range(184, 206, 1))
     latch_band, first_other = [], None
     for a in angles:
         x = b & (Pos(0, hy, hz) * Rot(X=a) * Pos(0, -hy, -hz) * l)
@@ -100,11 +103,11 @@ def run(lay, grooves, b, l):
             continue
         near = all(any(abs(s.center().X - xc) < P["snap_l"] / 2 + 0.5 for xc in k["xs"]) and s.center().Y > k["y_tongue"] - 0.1
                    for s in x.solids())
-        if near and a < 5:
+        if near and a < rel + 1.0:
             latch_band.append(a)
         elif first_other is None:
             first_other = a
-    row("latch overlap ends (deg)", 1.2, max(latch_band) if latch_band else None, 0.3)
+    row("latch overlap ends (deg)", rel, max(latch_band) if latch_band else None, 0.3)
     row("first contact other than the latch (deg)", 199.0, first_other, 2.0)
 
     print("divided checks: ALL OK" if not bad else f"divided checks: MISMATCH in {bad}")

@@ -1,3 +1,8 @@
 build/
 __pycache__/
 *.pyc
+
+# builds for other cabinets (build_case.py --cabinet) go in subfolders
+stl/*/
+images/*/
+!images/photos/

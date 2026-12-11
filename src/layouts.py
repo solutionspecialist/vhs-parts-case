@@ -4,10 +4,11 @@ from layout import cols, rows, grid, REST
 LAYOUTS = {
     "empty": REST,                       # one pocket, no dividers, no grooves (D2 flex-test print)
     "thirds": cols(REST, REST, REST),   # 3 equal pockets, dividers run hinge -> latch (user 2026-12-01)
-    "long_items": rows(REST, REST, REST),   # 3 full-length slots, dividers parallel to the hinge: bits, wires, headers
-    "hardware": grid(2, 4),                 # 8 pockets 46.0 x 48.1: screws, nuts, standoffs, fuses
+    "three_lanes": rows(REST, REST, REST),   # 3 full-length lanes, dividers parallel to the hinge (was long_items)
+    "grid_2x4": grid(2, 4),                 # 8 pockets 46.0 x 48.1 (was hardware)
     "big_plus_three": cols(120, (REST, rows(REST, REST, REST))),   # 120 x 97.5 pocket + 3 x (66.4 x 31.7)
-    "custom_dupont": cols((REST, rows(30, (REST, cols(REST, REST)), (REST, cols(REST, REST, REST, REST, REST)))), 20),   # Dupont crimp kit: crimp-end trough, 7-pin + 6-pin, 1-5 pin snug smalls, 90 mm crimp column (user 2026-12-02)
+    "small_parts": cols((REST, rows(30, (REST, cols(REST, REST)), (REST, cols(REST, REST, REST, REST, REST)))), 20),   # trough + rows of 2 and 5 + 20 mm side column; sized for a Dupont crimp kit (was custom_dupont, user 2026-12-02)
+    "big_plus_six": cols(80, (REST, rows(REST, REST)), (REST, rows(REST, REST)), (REST, rows(REST, REST))),   # 80 x 97.5 + 6 x (34.7 x 48.1); sized for 10-24 screws by length (was screws_10_24, user 2026-12-09)
     "grid_2x3": grid(2, 3),
     "mixed_demo": cols((42, rows(89, REST)), (REST, rows((13, cols(77, REST)), REST))),
 }

@@ -102,3 +102,51 @@ def sweep_predictions(P, hinge, step=1.0):
              "no hinge feature (Bw|Lw)": (S["Bw"], S["Lw"])}
     hyz = (P["hinge_y"], P["hinge_z"])
     return {k: first_contact(b, l, hyz, step) for k, (b, l) in pairs.items()}
+
+
+def _teardrop_poly(cy, cz, r):
+    """Teardrop section, tip toward +z, centred at (cy, cz): circle + 45 deg tip (matches features.teardrop_hole)."""
+    k = r / math.sqrt(2)
+    return Point(cy, cz).buffer(r, quad_segs=QS).union(
+        Polygon([(cy - k, cz + k), (cy + k, cz + k), (cy, cz + r * math.sqrt(2))]))
+
+
+def csk_extra(P, d_hole, steps=400):
+    """Volume a 45 deg countersink (diameter fp_csk_d at the face, clipped to y <= 0) removes beyond a teardrop hole
+    d_hole, one face: integral over depth t of area((circle(R - t) & {y <= 0}) U teardrop) - area(teardrop).
+    Simpson's rule. Assumes the whole cone lies in solid (true inside a knuckle + spine-wall section)."""
+    hy, hz, R, r = P["hinge_y"], P["hinge_z"], P["fp_csk_d"] / 2, d_hole / 2
+    td = _teardrop_poly(hy, hz, r)
+    a_td, half = td.area, box(-50, -50, 0, 50)
+    t_end = R - r
+    m = steps + steps % 2
+    h = t_end / m
+
+    def extra(t):
+        rc = R - t
+        if rc <= r:
+            return 0.0
+        return Point(hy, hz).buffer(rc, quad_segs=QS).intersection(half).union(td).area - a_td
+
+    s = extra(0) + extra(t_end) + sum((4 if i % 2 else 2) * extra(i * h) for i in range(1, m))
+    return s * h / 3
+
+
+def coupon_predictions_fp(P, hinge):
+    """Filament-pin hinge coupon: same block and knuckles as coupon_predictions, but fp_base_hole THROUGH both base
+    knuckles (head + far, full kn_blind) with a clipped countersink in each outer face, and fp_lid_hole in the lid."""
+    S = sections(P, hinge)
+    t_b, t_l = teardrop_area(P["fp_base_hole"]), teardrop_area(P["fp_lid_hole"])
+    g, kh, kl, kb, tail = P["kn_gap"], P["kn_head"], P["kn_lid"], hinge["kn_blind"], P["cp_tail"]
+    if P["cp_head_room"] != 0.0:
+        raise ValueError("coupon_predictions_fp assumes cp_head_room = 0")
+    base_v = (kh * S["Bk"].area - kh * t_b
+              + (2 * g + kl) * S["Bp"].area
+              + kb * S["Bk"].area - kb * t_b
+              + tail * S["Bw"].area
+              - 2 * csk_extra(P, P["fp_base_hole"]))
+    lid_v = ((kh + g) * S["Lp"].area + kl * S["Lk"].area - kl * t_l
+             + (g + kb + g) * S["Lp"].area + (tail - g) * S["Lw"].area)
+    ref = coupon_predictions(P, hinge)                                   # same outer envelope
+    return {"base": dict(volume=base_v, bbox=ref["base"]["bbox"]), "lid": dict(volume=lid_v, bbox=ref["lid"]["bbox"]),
+            "length": ref["length"], "pin_len": kh + 2 * g + kl + kb}

@@ -213,6 +213,52 @@ def pin_holes_base(P=_P, zones=None):
     return _fuse(out)
 
 
+CSK_OVERCUT = 0.5   # filament-pin countersink cutter starts this far outside the face (45 deg: radius grows 1:1)
+
+
+def _csk_cutter(P, x_face, inward):
+    """45 deg countersink, diameter fp_csk_d at the knuckle's outer face x_face, apex inward (inward = +1: toward +x).
+    Clipped to y <= 0 (the spine face plane): the axis is 1.5 outside the spine, so a 3.6 cone reaches 0.3 past it,
+    and the spine wall continues beyond both knuckle ends on the real case; unclipped it would nick that wall."""
+    r0 = P["fp_csk_d"] / 2 + CSK_OVERCUT
+    from build123d import Align, Cone
+    cone = Cone(bottom_radius=r0, top_radius=0.0, height=r0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    cone = Pos(x_face - inward * CSK_OVERCUT, P["hinge_y"], P["hinge_z"]) * ((Rot(Y=90) if inward > 0 else Rot(Y=-90)) * cone)
+    half = Pos(x_face, -25.0, 0.0) * Box(20.0, 50.0, 50.0)        # y in [-50, 0], x +-10 around the face
+    return cone & half
+
+
+def pin_holes_base_fp(P=_P, zones=None):
+    """Filament pin (PLA, countersunk melted head at both ends): teardrop fp_base_hole THROUGH the head knuckle and
+    through the far (formerly blind) knuckle over its full length kn_blind, each extended HEAD_OVERCUT past the outer
+    face, plus a countersink in both outer faces. Tip toward +z (the base prints floor down)."""
+    out = []
+    for z in _zone_list(P, zones):
+        s = segments(P, z)
+        d = s["dir"]
+        h0, h1 = s["head"]
+        b0, b1 = s["blind"]
+        head_out = h0 if d > 0 else h1
+        far_out = s["outer_blind"]
+        out.append(teardrop_hole("X", P["hinge_y"], P["hinge_z"], P["fp_base_hole"],
+                                 head_out - d * HEAD_OVERCUT, (h1 if d > 0 else h0) + d * HOLE_OVERCUT))
+        out.append(teardrop_hole("X", P["hinge_y"], P["hinge_z"], P["fp_base_hole"],
+                                 s["inner_blind"] - d * PILOT_OVERCUT, far_out + d * HEAD_OVERCUT))
+        out.append(_csk_cutter(P, head_out, d))
+        out.append(_csk_cutter(P, far_out, -d))
+    return _fuse(out)
+
+
+def pin_holes_lid_fp(P=_P, zones=None):
+    """Free-turning teardrop fp_lid_hole through each lid knuckle, tip toward -z (the lid prints outer face down)."""
+    out = []
+    for z in _zone_list(P, zones):
+        x0, x1 = segments(P, z)["lid"]
+        c = teardrop_hole("X", P["hinge_y"], P["hinge_z"], P["fp_lid_hole"], x0 - HOLE_OVERCUT, x1 + HOLE_OVERCUT)
+        out.append(mirror(c, about=Plane.XY.offset(P["hinge_z"])))
+    return _fuse(out)
+
+
 def pin_holes_lid(P=_P, zones=None):
     """Free-turning teardrop pin_clear through each lid knuckle, tip toward -z (the lid prints outer face down)."""
     out = []
@@ -221,3 +267,13 @@ def pin_holes_lid(P=_P, zones=None):
         c = teardrop_hole("X", P["hinge_y"], P["hinge_z"], P["pin_clear"], x0 - HOLE_OVERCUT, x1 + HOLE_OVERCUT)
         out.append(mirror(c, about=Plane.XY.offset(P["hinge_z"])))
     return _fuse(out)
+
+
+def pin_cutters(P=_P, zones=None):
+    """(base cutter, lid cutter) for the pin type P["pin"]: "filament" -> pin_holes_base_fp / pin_holes_lid_fp,
+    "steel" -> pin_holes_base / pin_holes_lid. ValueError on anything else."""
+    if P["pin"] == "filament":
+        return pin_holes_base_fp(P, zones), pin_holes_lid_fp(P, zones)
+    if P["pin"] == "steel":
+        return pin_holes_base(P, zones), pin_holes_lid(P, zones)
+    raise ValueError(f"unknown pin type {P['pin']!r}: use 'filament' or 'steel'")

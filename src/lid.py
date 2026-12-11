@@ -15,7 +15,7 @@ Scaffold
             cavity boundary (a housing wall) is extended 0.1 into the rim (one body). Prism z 0 .. rim_h + 0.1
             (the 0.1 sinks into the plate). Rib ends at the spine side now reach 0.1 into the 3.8 spine rim too
             (D8 decided 2026-11-29: lid spine rim = spine_wall 3.8, same as the base).
-  Hinge     (H1b) hinge=True: + hinge.lid_knuckles, - lid_pockets - pin_holes_lid (all zones).
+  Hinge     (H1b) hinge=True: + hinge.lid_knuckles, - lid_pockets - the lid pin hole for P["pin"] (hinge.pin_cutters), all zones.
   Lip       (D6, lip=True) outer band lip_t (1.2) of the front and both end rims, hanging from z = 0 down to -lip_h
             (-3.0); ends from y = lip_y0 (3.0) to the front. Inner face c (0.2) off the base tongue; inner front corners
             r = corner_r - lip_t = 1.8 (concentric). Its bottom sits c above the base step (the lid seats on the tongue).
@@ -174,5 +174,5 @@ def lid(P=_P, layout=None, grooves=None, fillets=True, hinge=False, lip=False):
     if hinge:
         import hinge as H
         part = part + H.lid_knuckles(P, fillets=fillets)
-        part = part - H.lid_pockets(P) - H.pin_holes_lid(P)
+        part = part - H.lid_pockets(P) - H.pin_cutters(P)[1]
     return part

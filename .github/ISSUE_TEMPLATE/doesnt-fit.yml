@@ -1,0 +1,48 @@
+name: Doesn't fit my cabinet
+description: A case built from a case file came out too big, too small or the wrong shape for your space.
+title: "Doesn't fit: "
+labels: ["fit"]
+body:
+  - type: textarea
+    id: cabinet
+    attributes:
+      label: What is it?
+      description: Brand or model if you know it, and whether it's a drawer, a rack, shelves or something else. A photo helps.
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Your measurements (mm)
+      description: The three inside measurements you used, at the narrowest point, as in your case file.
+      placeholder: "200, 115, 30"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Your case file
+      description: Paste the whole .toml file.
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: The size lines the build printed
+      description: The four size lines it printed first, or the error if it refused.
+      render: text
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: Too tight, too loose, the hinge hits something, the case sits crooked... Say which way and by about how much.
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer and material
+      placeholder: "Sovol SV06 Plus, PETG"
+    validations:
+      required: true

@@ -65,7 +65,7 @@ def _zone0(P):
     return z, s
 
 
-def coupon_base(P=P, fillets=True):
+def coupon_base(P=P, fillets=True, holes=None):
     z, s = _zone0(P)
     x0, x1 = z["lo"] - P["cp_head_room"], z["hi"] + P["cp_tail"]
     wh, dep, sw = P["cp_wall_h"], P["cp_depth"], P["spine_wall"]
@@ -75,10 +75,10 @@ def coupon_base(P=P, fillets=True):
         block = chamfer(block.faces().sort_by(Axis.Z)[0].edges(), P["chamfer"])
     part = block - H.base_pockets(P, [0])
     part = part + H.base_knuckles(P, [0], fillets) + H.base_gussets(P, [0], fillets)
-    return part - H.pin_holes_base(P, [0])
+    return part - (holes or H.pin_holes_base)(P, [0])
 
 
-def coupon_lid(P=P, fillets=True):
+def coupon_lid(P=P, fillets=True, holes=None):
     z, s = _zone0(P)
     x0, x1 = z["lo"] - P["cp_head_room"], z["hi"] + P["cp_tail"]
     LH, dep, sw = lid_h_p(P), P["cp_depth"], P["spine_wall"]
@@ -89,7 +89,7 @@ def coupon_lid(P=P, fillets=True):
         block = chamfer([e for e in top.edges() if abs(e.center().Y) > 1e-6], P["chamfer"])
     part = block - H.lid_pockets(P, [0])
     part = part + H.lid_knuckles(P, [0], fillets)
-    return part - H.pin_holes_lid(P, [0])
+    return part - (holes or H.pin_holes_lid)(P, [0])
 
 
 def _label(txt, x, y, z_top, size, depth):

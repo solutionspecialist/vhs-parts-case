@@ -1,15 +1,20 @@
-"""CLI: python vhs-parts-case/build_case.py [name] ["layout expression"] -> the complete case: hinge (H1b) + rabbet lip (D6) + latch (N)
-+ dividers and lid grooves for the layout.
+"""CLI: python src/build_case.py [name] ["layout expression"]   or   python src/build_case.py FILE.toml
+-> the complete case: hinge (H1b) + rabbet lip (D6) + latch (N) + dividers and lid grooves for the layout.
 
 Scaffold
-  Purpose   layout (a name from layouts.py, or NAME "cols(REST, REST, REST)") -> stl/case_<name>_base.stl, stl/case_<name>_lid.stl
-            (print orientation), images/case_<name>.png
-  Interface build_case.py [<name> ["<expr>"]] (default empty). <expr> is evaluated with only cols, rows, grid, fr, REST.
-  Flow      solve layout -> R8 (dividers that reach the front wall near a latch beam stop r8_gap short of it)
-            -> predictions (predict_case.predict_divided, shapely only) -> stage 1 (fillets off, strict) and stage 2
-            (fillets on, volume_tol 0.03) on both parts -> functional checks on the sharp parts (check_divided.py, when there
-            are dividers) -> only if everything PASSes: copy stage-2 STLs to stl/, write the preview.
-  Failure   LayoutError (overfull / underfull / bad expression): message, exit 1, nothing exported. Any check not PASS: exit 1.
+  Purpose   default size: layout (a name from layouts.py, or NAME "cols(REST, REST, REST)") -> stl/case_<name>_base.stl,
+            stl/case_<name>_lid.stl (print orientation), images/case_<name>.png.
+            case file (casefile.py: size, layout, clearance): -> stl/<file>/<file>_base.stl, <file>_lid.stl, <file>.png,
+            where <file> is the case file's name without .toml.
+  Interface build_case.py [<name> ["<expr>"]] (default empty) | build_case.py <file>.toml. <expr> is evaluated with only
+            cols, rows, grid, fr, REST.
+  Flow      [case file: load, size P] -> print the size lines -> solve layout -> R8 (dividers that reach the front wall
+            near a latch beam stop r8_gap short of it) -> predictions (predict_case.predict_divided, shapely only)
+            -> stage 1 (fillets off, strict) and stage 2 (fillets on, volume_tol 0.03) on both parts -> functional checks
+            on the sharp parts (check_divided.py, when there are dividers) -> only if everything PASSes: copy the
+            stage-2 STLs out, write the preview.
+  Failure   CaseFileError (bad or too-small case file) or LayoutError (overfull / underfull / bad expression): message,
+            exit 1, nothing exported. Any check not PASS: exit 1.
   Print     base: floor down. lid: outer face down (flip about x), lip and knuckles up.
 """
 import shutil
@@ -23,6 +28,7 @@ sys.path.insert(0, str(HERE / "tooling"))
 from build123d import Pos, Rot
 from check import check
 
+import casefile
 from base import base
 from layout import LayoutError, REST, cols, fr, grid, keep_clear_front, rows, solve
 from layouts import LAYOUTS
@@ -62,7 +68,7 @@ def _preview(parts, path):
         c, r = (lo + hi) / 2, (hi - lo).max() / 2
         ax.set_xlim(c[0] - r, c[0] + r); ax.set_ylim(c[1] - r, c[1] + r); ax.set_zlim(c[2] - r, c[2] + r)
         ax.set_box_aspect((1, 1, 1)); ax.view_init(elev=30, azim=-55); ax.set_title(title, fontsize=10); ax.set_axis_off()
-    IMG.mkdir(exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(); fig.savefig(path, dpi=110); plt.close(fig)
 
 
@@ -92,9 +98,41 @@ def case_layout(name, expr=None):
 
 
 def main(argv):
-    name = argv[1] if len(argv) > 1 else "empty"
+    args = argv[1:]
+    if args and args[0].endswith(".toml"):
+        if len(args) > 1:
+            print("a case file holds everything: build_case.py FILE.toml, with nothing after it")
+            return 1
+        try:
+            cf = casefile.load(args[0])
+            notes = casefile.apply(P, cf)
+        except casefile.CaseFileError as e:
+            print(e)
+            return 1
+        name, expr, label = cf["layout"], None, cf["name"]
+        if name not in LAYOUTS:
+            if name.isidentifier():          # a bare word that is not a named layout: most likely a typo
+                import difflib
+                near = difflib.get_close_matches(name, LAYOUTS, n=1)
+                print(f"{args[0]}: layout {name!r} is not a named layout"
+                      + (f" (did you mean {near[0]!r}?)" if near else "") + "; the names are: " + ", ".join(LAYOUTS))
+                return 1
+            name, expr = cf["name"], cf["layout"]
+        tag = f"file_{cf['name']}"           # scratch files in build/ are per case file, not per layout name
+        stl_dir = img_dir = STL / cf["name"]
+        base_file, lid_file, png_file = (f"{cf['name']}_base.stl", f"{cf['name']}_lid.stl", f"{cf['name']}.png")
+    else:
+        name = args[0] if args else "empty"
+        expr = args[1] if len(args) > 1 else None
+        label, notes = "default", []
+        stl_dir, img_dir = STL, IMG
+        tag = f"case_{name}"
+        base_file, lid_file, png_file = (f"case_{name}_base.stl", f"case_{name}_lid.stl", f"case_{name}.png")
+    print(casefile.summary(P, label))
+    for n in notes:
+        print(n)
     try:
-        lay = case_layout(name, argv[2] if len(argv) > 2 else None)
+        lay = case_layout(name, expr)
     except LayoutError as e:
         print(e)
         return 1
@@ -118,7 +156,7 @@ def main(argv):
             p = dict(bbox=pred[pn]["bbox"], volume=pred[pn]["volume"], bodies=1)
             if tol:
                 p["volume_tol"] = tol
-            rep = check(pp[pn], p, name=f"case_{name}_{pn}_{stage}", out_dir=OUT, preview=False)
+            rep = check(pp[pn], p, name=f"{tag}_{pn}_{stage}", out_dir=OUT, preview=False)
             ok &= rep["status"] == "PASS"
         final = pp
     if ok and lay.dividers:
@@ -127,12 +165,13 @@ def main(argv):
     if not ok:
         print("build_case: check not PASS, nothing exported")
         return 1
-    STL.mkdir(exist_ok=True)
-    for pn in ("base", "lid"):
-        shutil.copy(OUT / f"case_{name}_{pn}_stage2.stl", STL / f"case_{name}_{pn}.stl")
+    stl_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy(OUT / f"{tag}_base_stage2.stl", stl_dir / base_file)
+    shutil.copy(OUT / f"{tag}_lid_stage2.stl", stl_dir / lid_file)
     _preview([(f"case {name} base (print)", final["base"], "#3b6ea8"),
-              (f"case {name} lid (print)", final["lid"], "#c0793a")], IMG / f"case_{name}.png")
-    print(f"exported stl/case_{name}_base.stl, stl/case_{name}_lid.stl")
+              (f"case {name} lid (print)", final["lid"], "#c0793a")], img_dir / png_file)
+    rel = stl_dir.relative_to(HERE.parent)
+    print(f"exported {rel}/{base_file}, {rel}/{lid_file}")
     return 0
 
 
