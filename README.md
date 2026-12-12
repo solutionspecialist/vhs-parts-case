@@ -5,7 +5,7 @@
 3D-printed storage cases about the size of a VHS tape in its cardboard sleeve (192.4 × 103.7 × 27.9 mm) that slide
 into the slots of a thrift-store VHS cabinet. Measure a different drawer, rack or cabinet and the build sizes the case
 to fit it (see [Fit](#fit)). Each case has a printed hinge, a snap latch built into its lid, and
-dividers you describe in one line of text. Ask for a layout, get a base and a lid as STL files, already checked.
+dividers you describe in one line of text. Ask for a layout, get one STL with the base and lid laid out side by side, already checked.
 
 ![Four labelled cases standing in a VHS cabinet drawer](images/photos/00_cover_cases_in_drawer.jpg)
 
@@ -97,7 +97,7 @@ my_rack: space 200 x 115 x 30 mm, clearance 0.3
   latch      bump 0.80 mm (overlap 0.60)
 ```
 
-The STLs and a preview go to `stl/my_rack/`, named after the file. To work the size out by hand at the default
+The STL (base and lid on one plate) and a preview go to `stl/my_rack/`, named after the file. To work the size out by hand at the default
 clearance: longest − 0.6, middle − 6.3, shortest − 0.6. For a second layout in the same space, copy the file and
 change the `layout` line.
 
@@ -115,7 +115,7 @@ pip install -r requirements.txt
 python src/build_case.py thirds
 ```
 
-That writes `stl/case_thirds_base.stl` and `stl/case_thirds_lid.stl` (already in print orientation) and a preview in
+That writes `stl/case_thirds.stl` (base and lid side by side, already in print orientation) and a preview in
 `images/`. A build takes a few minutes.
 
 Layouts live in `src/layouts.py`. You can also pass one on the command line:
@@ -158,6 +158,9 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 
 - Material: PETG. Designed for a 0.4 mm nozzle and 0.2 mm layers with a 0.25 mm first layer (floors and lid plate are
   1.65 mm). Printed on a Sovol SV06 Plus.
+- **One file per case.** Each STL holds the base and the lid side by side, 10 mm apart: 192.4 × 228.4 mm for the
+  prebuilt cases. On a smaller bed, use your slicer's "split to objects" (PrusaSlicer, OrcaSlicer, Bambu Studio; Cura
+  needs the free Mesh Tools plugin), delete one part and print them one at a time.
 - The STLs are already in print orientation. The design avoids supports (45° hinge gussets, bridges of 30 mm or less),
   but check your slicer's preview.
 - **Hinge pins (default: filament).** Cut two pins from 1.75 mm PLA filament, 31.6 mm each, cut flush at both ends.

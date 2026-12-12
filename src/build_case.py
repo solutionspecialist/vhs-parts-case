@@ -2,20 +2,20 @@
 -> the complete case: hinge (H1b) + rabbet lip (D6) + latch (N) + dividers and lid grooves for the layout.
 
 Scaffold
-  Purpose   default size: layout (a name from layouts.py, or NAME "cols(REST, REST, REST)") -> stl/case_<name>_base.stl,
-            stl/case_<name>_lid.stl (print orientation), images/case_<name>.png.
-            case file (casefile.py: size, layout, clearance): -> stl/<file>/<file>_base.stl, <file>_lid.stl, <file>.png,
+  Purpose   default size: layout (a name from layouts.py, or NAME "cols(REST, REST, REST)") -> stl/case_<name>.stl
+            (one print plate: base and lid in print orientation, plate.py), images/case_<name>.png.
+            case file (casefile.py: size, layout, clearance): -> stl/<file>/<file>.stl, <file>.png,
             where <file> is the case file's name without .toml.
   Interface build_case.py [<name> ["<expr>"]] (default empty) | build_case.py <file>.toml. <expr> is evaluated with only
             cols, rows, grid, fr, REST.
   Flow      [case file: load, size P] -> print the size lines -> solve layout -> R8 (dividers that reach the front wall
             near a latch beam stop r8_gap short of it) -> predictions (predict_case.predict_divided, shapely only)
             -> stage 1 (fillets off, strict) and stage 2 (fillets on, volume_tol 0.03) on both parts -> functional checks
-            on the sharp parts (check_divided.py, when there are dividers) -> only if everything PASSes: copy the
-            stage-2 STLs out, write the preview.
+            on the sharp parts (check_divided.py, when there are dividers) -> only if everything PASSes: merge the
+            stage-2 STLs into one plate (plate.py: lid 10 mm past the base, both on z = 0), write the preview.
   Failure   CaseFileError (bad or too-small case file) or LayoutError (overfull / underfull / bad expression): message,
             exit 1, nothing exported. Any check not PASS: exit 1.
-  Print     base: floor down. lid: outer face down (flip about x), lip and knuckles up.
+  Print     base: floor down. lid: outer face down (flip about x), lip and knuckles up. Both on one plate.
 """
 import shutil
 import sys
@@ -120,14 +120,14 @@ def main(argv):
             name, expr = cf["name"], cf["layout"]
         tag = f"file_{cf['name']}"           # scratch files in build/ are per case file, not per layout name
         stl_dir = img_dir = STL / cf["name"]
-        base_file, lid_file, png_file = (f"{cf['name']}_base.stl", f"{cf['name']}_lid.stl", f"{cf['name']}.png")
+        plate_file, png_file = (f"{cf['name']}.stl", f"{cf['name']}.png")
     else:
         name = args[0] if args else "empty"
         expr = args[1] if len(args) > 1 else None
         label, notes = "default", []
         stl_dir, img_dir = STL, IMG
         tag = f"case_{name}"
-        base_file, lid_file, png_file = (f"case_{name}_base.stl", f"case_{name}_lid.stl", f"case_{name}.png")
+        plate_file, png_file = (f"case_{name}.stl", f"case_{name}.png")
     print(casefile.summary(P, label))
     for n in notes:
         print(n)
@@ -165,13 +165,19 @@ def main(argv):
     if not ok:
         print("build_case: check not PASS, nothing exported")
         return 1
+    import plate
+    try:
+        w, d, ntri = plate.merge(OUT / f"{tag}_base_stage2.stl", OUT / f"{tag}_lid_stage2.stl", OUT / f"{tag}_plate.stl")
+    except plate.PlateError as e:
+        print(f"build_case: plate: {e}; nothing exported")
+        return 1
     stl_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy(OUT / f"{tag}_base_stage2.stl", stl_dir / base_file)
-    shutil.copy(OUT / f"{tag}_lid_stage2.stl", stl_dir / lid_file)
+    shutil.copy(OUT / f"{tag}_plate.stl", stl_dir / plate_file)
     _preview([(f"case {name} base (print)", final["base"], "#3b6ea8"),
               (f"case {name} lid (print)", final["lid"], "#c0793a")], img_dir / png_file)
     rel = stl_dir.relative_to(HERE.parent)
-    print(f"exported {rel}/{base_file}, {rel}/{lid_file}")
+    print(f"plate {w:.1f} x {d:.1f} mm, {ntri} triangles (beds under {d:.0f} mm: split to objects, print one at a time)")
+    print(f"exported {rel}/{plate_file}")
     return 0
 
 
