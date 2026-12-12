@@ -47,6 +47,5 @@ jobs:
       - name: Case files (cases/example.toml must give byte-identical STLs to the default thirds; test_a is a made-up size)
         run: |
           python src/build_case.py cases/example.toml
-          cmp stl/case_thirds_base.stl stl/example/example_base.stl
-          cmp stl/case_thirds_lid.stl stl/example/example_lid.stl
+          cmp stl/case_thirds.stl stl/example/example.stl
           python src/build_case.py src/test_cases/test_a.toml
