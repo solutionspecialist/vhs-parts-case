@@ -163,10 +163,11 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
   needs the free Mesh Tools plugin), delete one part and print them one at a time.
 - The STLs are already in print orientation. The design avoids supports (45° hinge gussets, bridges of 30 mm or less),
   but check your slicer's preview.
-- **Hinge pins (default: filament).** Cut two pins from 1.75 mm PLA filament, 31.6 mm each, cut flush at both ends.
-  Push one through each hinge zone from the outside. The pin holds by friction in the 1.85 mm base holes and turns in
+- **Hinge pins (default: filament).** Close the case, push 1.75 mm PLA filament straight off the spool through each
+  hinge zone until it comes out the far side, then cut it flush at both ends (the pin ends up 31.6 mm). The pin holds by friction in the 1.85 mm base holes and turns in
   the 1.95 mm lid hole. Tested with filament measuring 1.60 to 1.70 mm: about 100 open-and-close cycles with no pin
-  movement. If a pin ever walks out, melt a small head into the countersink at each end.
+  movement. If a pin ever walks out, melt a small head into the countersink at each end. To take the lid off, push the
+  pin out with a spare piece of filament.
 - **Tuning the holes.** Printers make holes a little differently. `src/build_pin_coupon.py` builds a test block with
   holes from 1.65 to 2.05 mm. Find the first hole your filament goes all the way into with a little drag, and set
   `hole_adjust` in your case file to that size minus 1.85 (for example, 1.90 gives `hole_adjust = 0.05`).
@@ -177,9 +178,9 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 ## Status
 
 Printed and tested: `empty` (fits every slot of the cabinet it was designed for, with filament pins), `thirds`,
-`big_plus_three`, `small_parts`, `big_plus_six` and `three_lanes`. The current latch
-(22 mm beams, 0.8 mm bump) was tested on `three_lanes` holding about 390 g upside down; the other printed cases have the
-earlier, softer latch. `grid_2x4` is built and passes every check in CAD but is not printed yet. Only PETG has been tried.
+`big_plus_three`, `small_parts`, `big_plus_six`, `three_lanes` and `grid_2x4`: every published layout. The current
+latch (22 mm beams, 0.8 mm bump) was tested on `three_lanes` holding about 390 g upside down and on `grid_2x4`; the
+older printed cases have the earlier, softer latch. Only PETG has been tried.
 
 ## Repository layout
 
@@ -196,6 +197,8 @@ earlier, softer latch. `grid_2x4` is built and passes every check in CAD but is 
 
 The code is MIT ([LICENSE](LICENSE)). The designs, STL files and images are CC BY 4.0
 ([LICENSE-DESIGNS.md](LICENSE-DESIGNS.md)). Credit "solutionspecialist" on GitHub and "foundunderground" on Printables.
+
+The CAD code and docs were written with help from Claude (Anthropic); every case was printed and tested by hand.
 
 The hinge was informed by a GPL-2.0 storage box from Printables, used as a reference for the general approach only.
 No files or geometry from it are included. See `docs/DESIGN.md`.
