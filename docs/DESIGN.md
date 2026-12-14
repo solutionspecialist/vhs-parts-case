@@ -56,7 +56,8 @@ parting plane with the pin 1.5 mm behind the spine. The base knuckles sit on 45Â
 and the lid face of the knuckles is cut flat. The other part has radius-4.5 pockets (0.5 mm radial relief) for the
 knuckles to turn in.
 
-- **Pins (default since 2026-12-06): filament.** One pin per zone cut from 1.75 mm PLA, 31.6 mm face to face, through
+- **Pins (default since 2026-12-06): filament.** One pin per zone of 1.75 mm PLA, fed straight off the spool through the
+  closed hinge and cut flush at both ends (31.6 mm face to face), through
   both base knuckles (1.85 mm, friction) and the lid knuckle (1.95 mm, turns freely), with 3.6 mm countersinks at both
   outer faces for optional melted heads. Sizes from a pin block (1.65 to 2.05 mm in 0.05 steps) with filament measured
   at 1.60 to 1.70 mm: 1.85 is the first hole the pin goes all the way into, 1.95 spins freely. A hinge coupon took about
@@ -65,7 +66,8 @@ knuckles to turn in.
   long-term creep, heat. `hole_adjust` in a case file moves every hole by the same amount, read off the pin block.
 - **Pins (option): steel.** One 2 Ã— 30 mm stainless dowel per zone. It passes through a base knuckle (press fit), the lid knuckle (turns
   freely on the pin) and ends in a second base knuckle (blind, press fit; the pin bottoms there and sits flush at the
-  insertion end). Once pressed in it cannot be removed: a cracked knuckle means reprinting that part.
+  insertion end). Once pressed in it cannot be removed: a cracked knuckle means reprinting that part. (The filament pin
+  goes through, so it can be pushed out with a spare piece of filament.)
 - **Hole sizes** (tested with a pin-hole block): 1.9 mm press needs great effort (too much for the small knuckles), 2.0
   holds (pliers to remove), 2.1 slips out by hand, 2.2 turns free. Chosen: 2.0 for the press holes, 2.3 for the lid
   (margin for the separate lid part's alignment). A coupon hinge with those sizes turns well and is sturdy.

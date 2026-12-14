@@ -11,7 +11,7 @@ Scaffold
   Flow      [case file: load, size P] -> print the size lines -> solve layout -> R8 (dividers that reach the front wall
             near a latch beam stop r8_gap short of it) -> predictions (predict_case.predict_divided, shapely only)
             -> stage 1 (fillets off, strict) and stage 2 (fillets on, volume_tol 0.03) on both parts -> functional checks
-            on the sharp parts (check_divided.py, when there are dividers) -> only if everything PASSes: merge the
+            on the sharp parts (check_divided.py, every build: latch, swing, and the dividers if any) -> only if everything PASSes: merge the
             stage-2 STLs into one plate (plate.py: lid 10 mm past the base, both on z = 0), write the preview.
   Failure   CaseFileError (bad or too-small case file) or LayoutError (overfull / underfull / bad expression): message,
             exit 1, nothing exported. Any check not PASS: exit 1.
@@ -159,7 +159,7 @@ def main(argv):
             rep = check(pp[pn], p, name=f"{tag}_{pn}_{stage}", out_dir=OUT, preview=False)
             ok &= rep["status"] == "PASS"
         final = pp
-    if ok and lay.dividers:
+    if ok:
         import check_divided
         ok &= check_divided.run(lay, gr, *sharp)
     if not ok:

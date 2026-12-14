@@ -6,11 +6,7 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 
 1. **Firmer latch range.** `latch_adjust` stops at +0.1 mm: the bump has to sit on the 2.8 mm spring beam. Going
    firmer needs a deeper lip and tongue or a steeper closing ramp. Only worth it if +0.1 isn't enough for someone.
-2. **Latch checks without dividers.** The latch geometry checks run in builds with dividers and in `check_case.py`
-   (default size only); a build with no dividers skips them. Run them in every build.
-3. **Print the untried layout** (`grid_2x4`) and report what needs changing. `three_lanes` (hinge-parallel dividers
-   only) was printed 2026-12-11 and is fine.
-4. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
+2. **Measured or assumed.** Many parameters in `src/params.py` are tagged `ASSUMED`. List which are measured and which
    are guesses so readers know what to trust.
 
 ## Maybe
@@ -28,4 +24,5 @@ Roughly in order. Nothing here is promised; it is what I plan to try.
 - Pockets are not sealed at the front where the latch rule shortens a divider.
 - Tested on one cabinet, one printer, one material. Case files for other sizes build and pass every check, but no
   other size has been printed yet.
-- The hinge pins are pressed in and cannot be removed. A cracked knuckle means reprinting that part.
+- Steel hinge pins are pressed into a blind hole and cannot be removed; a cracked knuckle means reprinting that part.
+  Filament pins can be pushed out.

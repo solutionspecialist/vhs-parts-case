@@ -1,4 +1,4 @@
-"""Functional checks for a divided case, on the SHARP (stage-1) parts. Called by build_case.py; run() returns True when
+"""Functional checks for every case (with or without dividers), on the SHARP (stage-1) parts. Called by build_case.py; run() returns True when
 every row is OK. Expected values are derived by hand from P, before any run (P 2026-12-01: wall 2.4, spine 3.8, engaged 1.6,
 rim_h 2.0, c 0.2, r8_gap 1.0):
 
@@ -10,6 +10,8 @@ rim_h 2.0, c 0.2, r8_gap 1.0):
     front end       (a divider that reaches the front wall) free (R8): max y = Y1 (H - r8_gap + spine_wall); the solid in front
                     of it, up to the wall, is 0 mm3; not free: above z = 0 it stops c short of the wall: max y = D - wall - c
                     (a divider that ends on another divider is flush with it: no row, the volume prediction covers it)
+  bump on beam    the bump's lowest point stays on the spring beam: bump_z0 >= -beam_hz (2.8). At snap_h 0.8 it is -2.49;
+                  above snap_h ~0.915 it runs into the slit (the 2026-12-11 +0.3 failure). Rows run with no dividers too.
   latch           slit zone of each beam (the cut: x beam +-14, y 101.2..102.4, z -3.2..-2.8) holds 0.000 mm3 of solid:
                   no divider bridges the slit
   bodies          base 1, lid 1
@@ -55,9 +57,10 @@ def run(lay, grooves, b, l):
     ox, oy = interior_origin(P)
     k = latch(P)
     D, w, c = P["D"], P["wall"], P["c"]
-    print("--- divided case: functional checks (sharp) ---")
+    print("--- case: functional checks (sharp) ---")
     row("base bodies", 1, len(b.solids()), 0)
     row("lid bodies", 1, len(l.solids()), 0)
+    row("bump bottom on the beam (>= -beam_hz)", 0.0, min(0.0, k["bump_z0"] + k["beam_hz"]), 1e-6)
     d_pre = k["win_z0"] - (k["bump_z0"] + c)
     row("closed: base n lid (latch preload only)", 4 * P["snap_l"] * 0.5 * d_pre ** 2 if d_pre > 0 else 0.0, (b & l).volume)
     for i, xc in enumerate(k["xs"]):
@@ -110,5 +113,5 @@ def run(lay, grooves, b, l):
     row("latch overlap ends (deg)", rel, max(latch_band) if latch_band else None, 0.3)
     row("first contact other than the latch (deg)", 199.0, first_other, 2.0)
 
-    print("divided checks: ALL OK" if not bad else f"divided checks: MISMATCH in {bad}")
+    print("functional checks: ALL OK" if not bad else f"functional checks: MISMATCH in {bad}")
     return not bad
