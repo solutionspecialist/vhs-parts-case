@@ -159,7 +159,7 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 
 - Material: PETG. Designed for a 0.4 mm nozzle and 0.2 mm layers with a 0.25 mm first layer (floors and lid plate are
   1.65 mm). Printed on a Sovol SV06 Plus.
-- **Solid floors:** set the bottom shell layers to 8 (`bottom_shell_layers` in OrcaSlicer). The 1.65 mm floor and lid
+- **Solid floors (recommended):** set the bottom shell layers to 8 (`bottom_shell_layers` in OrcaSlicer). The 1.65 mm floor and lid
   plate are 8 layers (0.25 + 7 × 0.2), so they print solid instead of with sparse infill in the middle. On
   `six_plus_eight` this added about 8 g compared with 3 bottom layers.
 - **One file per case.** Each STL holds the base and the lid side by side, 10 mm apart: 192.4 × 228.4 mm for the
@@ -182,8 +182,8 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 ## Status
 
 Printed and tested: `empty` (fits every slot of the cabinet it was designed for, with filament pins), `thirds`,
-`big_plus_three`, `small_parts`, `big_plus_six`, `three_lanes` and `grid_2x4`. `six_plus_eight` has been printed, but its
-hinge, latch and pockets have not been tested yet. The current
+`big_plus_three`, `small_parts`, `big_plus_six`, `three_lanes`, `grid_2x4` and `six_plus_eight`: every published
+layout. The current
 latch (22 mm beams, 0.8 mm bump) was tested on `three_lanes` holding about 390 g upside down and on `grid_2x4`; the
 older printed cases have the earlier, softer latch. Only PETG has been tried.
 
