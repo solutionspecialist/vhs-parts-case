@@ -40,7 +40,7 @@ jobs:
       - run: python src/check_case.py
       - name: Build the named layouts (each build runs its own checks and exits 1 on a failure)
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then layouts="thirds three_lanes"; else layouts="empty thirds grid_2x4 three_lanes big_plus_three small_parts big_plus_six"; fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then layouts="thirds three_lanes"; else layouts="empty thirds grid_2x4 three_lanes big_plus_three small_parts big_plus_six six_plus_eight"; fi
           for name in $layouts; do
             python src/build_case.py "$name"
           done

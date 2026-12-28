@@ -148,6 +148,7 @@ Dividers are 1.2 mm thick.
 | `big_plus_three` | `cols(120, (REST, rows(REST, REST, REST)))` | 120 × 97.5 + 3 × 66.4 × 31.7 | one bulky item and small parts |
 | `small_parts` | see `src/layouts.py` | 166.4 × 30, 2 × 82.6 × 32.5, 5 × 32.3 × 32.5, 20 × 97.5 | a mixed kit: one long trough, 7 small pockets, a narrow side column (sized for a Dupont crimp kit) |
 | `big_plus_six` | see `src/layouts.py` | 80 × 97.5 + 6 × 34.7 × 48.1 | one bulk item plus six sorted ones (sized for screws by length: 10-24 up to 1½") |
+| `six_plus_eight` | see `src/layouts.py` | 6 × 30.3 × 48.1 (hinge side) + 8 × 22.4 × 48.1 (front) | 14 small sorted items, with the wider pockets along the hinge |
 | `empty` | `REST` | 1 × 187.6 × 97.5 | no dividers |
 
 **Latch rule (R8):** a hinge-to-latch divider that would meet the front wall within a latch beam's span (plus
@@ -158,6 +159,9 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 
 - Material: PETG. Designed for a 0.4 mm nozzle and 0.2 mm layers with a 0.25 mm first layer (floors and lid plate are
   1.65 mm). Printed on a Sovol SV06 Plus.
+- **Solid floors:** set the bottom shell layers to 8 (`bottom_shell_layers` in OrcaSlicer). The 1.65 mm floor and lid
+  plate are 8 layers (0.25 + 7 × 0.2), so they print solid instead of with sparse infill in the middle. On
+  `six_plus_eight` this added about 8 g compared with 3 bottom layers.
 - **One file per case.** Each STL holds the base and the lid side by side, 10 mm apart: 192.4 × 228.4 mm for the
   prebuilt cases. On a smaller bed, use your slicer's "split to objects" (PrusaSlicer, OrcaSlicer, Bambu Studio; Cura
   needs the free Mesh Tools plugin), delete one part and print them one at a time.
@@ -178,7 +182,8 @@ are open at those 1 mm gaps, so very small parts can pass between neighbours at 
 ## Status
 
 Printed and tested: `empty` (fits every slot of the cabinet it was designed for, with filament pins), `thirds`,
-`big_plus_three`, `small_parts`, `big_plus_six`, `three_lanes` and `grid_2x4`: every published layout. The current
+`big_plus_three`, `small_parts`, `big_plus_six`, `three_lanes` and `grid_2x4`. `six_plus_eight` has been printed, but its
+hinge, latch and pockets have not been tested yet. The current
 latch (22 mm beams, 0.8 mm bump) was tested on `three_lanes` holding about 390 g upside down and on `grid_2x4`; the
 older printed cases have the earlier, softer latch. Only PETG has been tried.
 
